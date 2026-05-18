@@ -15,8 +15,8 @@ Python 3.11 or later is required.
 To install using pip, first upgrade pip to the latest version to avoid any issues installing `cryptography`:
 
 ```bash
-$ python -m pip install --upgrade pip
-$ pip install smtpdfix
+python -m pip install --upgrade pip
+pip install smtpdfix
 ```
 
 Alternatively, include it in your project's `pyproject.toml` as an optional test dependency:
@@ -29,8 +29,8 @@ test = ["pytest", "smtpdfix"]
 Then install it with pip (`-e` makes your project editable):
 
 ```bash
-$ python -m pip install --upgrade pip
-$ pip install -e .[test]
+python -m pip install --upgrade pip
+pip install -e .[test]
 ```
 
 ## Using
@@ -112,17 +112,17 @@ def test_smtpdfix():
 
 Configuration is handled through properties in the `config` of the fixture and are initially set from environment variables:
 
-Property         | Variable               | Default              | Description
------------------|------------------------|----------------------|------------
-`host`           | `SMTPD_HOST`           | `127.0.0.1` or `::1` | The hostname that the fixture will listen on.
-`port`           | `SMTPD_PORT`           | `a random free port` | The port that the fixture will listen on.
-`ready_timeout`  | `SMTPD_READY_TIMEOUT`  | `10.0`               | The seconds the server will wait to start before raising a `TimeoutError`.
-`login_username` | `SMTPD_LOGIN_NAME`     | `user`               | Username for default authentication.
-`login_password` | `SMTPD_LOGIN_PASSWORD` | `password`           | Password for default authentication.
-`use_ssl`        | `SMTPD_USE_SSL`        | `False`              | Whether the fixture should use fixed TLS/SSL for transactions. If using smtplib requires that `SMTP_SSL` be used instead of `SMTP`.
-`use_starttls`   | `SMTPD_USE_STARTTLS`   | `False`              | Whether the fixture should use StartTLS to encrypt the connections. If using `smtplib` requires that `SMTP.starttls()` is called before other commands are issued. Overrides `use_tls` as the preferred method for securing communications with the client.
-`enforce_auth`   | `SMTPD_ENFORCE_AUTH`   | `False`              | If set to true then the fixture refuses MAIL, RCPT, DATA commands until authentication is completed.
-`ssl_cert_files` | `SMTPD_SSL_CERT_FILE` and `SMTPD_SSL_KEY_FILE` | `("cert.pem", None)` | A tuple of the path for the certificate file and key file in PEM format. See [Resolving certificate and key paths](#resolving-certificate-and-key-paths) for more details.
+Property         | Variable                                       | Default              | Description
+-----------------|------------------------------------------------|----------------------|------------
+`host`           | `SMTPD_HOST`                                   | `127.0.0.1` or `::1` | The hostname that the fixture will listen on.
+`port`           | `SMTPD_PORT`                                   | `a random free port` | The port that the fixture will listen on.
+`ready_timeout`  | `SMTPD_READY_TIMEOUT`                          | `10.0`               | The seconds the server will wait to start before raising a `TimeoutError`.
+`login_username` | `SMTPD_LOGIN_NAME`                             | `user`               | Username for default authentication.
+`login_password` | `SMTPD_LOGIN_PASSWORD`                         | `password`           | Password for default authentication.
+`use_ssl`        | `SMTPD_USE_SSL`                                | `False`              | Whether the fixture should use fixed TLS/SSL for transactions. If using smtplib requires that `SMTP_SSL` be used instead of `SMTP`.
+`use_starttls`   | `SMTPD_USE_STARTTLS`                           | `False`              | Whether the fixture should use StartTLS to encrypt the connections. If using `smtplib` requires that `SMTP.starttls()` is called before other commands are issued. Overrides `use_tls` as the preferred method for securing communications with the client.
+`enforce_auth`   | `SMTPD_ENFORCE_AUTH`                           | `False`              | If set to true then the fixture refuses MAIL, RCPT, DATA commands until authentication is completed.
+`ssl_cert_files` | `SMTPD_SSL_CERT_FILE` and `SMTPD_SSL_KEY_FILE` | `("cert.pem", None)` | A tuple of the path for the certificate file and key file in PEM format.
 
 ### Setting a custom SSL Certificate
 
