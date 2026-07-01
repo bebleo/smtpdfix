@@ -11,8 +11,13 @@ from aiosmtpd.smtp import (DATA_SIZE_DEFAULT, SMTP, AuthCallbackType,
 log = logging.getLogger(__name__)
 
 
-class _SMTP(SMTP):
-    """Patch for the SMTP protocol from aiosmtpd."""
+class TLSSetupException(Exception):
+    """Raised when upgrading an SMTP connection to TLS fails."""
+
+
+class _SMTP:
+    """Small SMTP session helper focused on STARTTLS handling."""
+
     def __init__(
             self,
             handler: Any,
@@ -68,27 +73,41 @@ class _SMTP(SMTP):
         implementation fails on python 3.11"""
         if arg:
             log.info("Unexpected argument received with STARTTLS command")
-            await self.push('501 Syntax: STARTTLS')
-            return
+            await self.push("501 Syntax: STARTTLS")
+            return cast(asyncio.Transport | None, self.transport)
         if not self.tls_context:
             log.info("STARTTLS received but TLS not configured")
-            await self.push('454 TLS not available')
-            return
-        await self.push('220 Ready to start TLS')
+            await self.push("454 TLS not available")
+            return cast(asyncio.Transport | None, self.transport)
+
+        await self.push("220 Ready to start TLS")
+        if self.transport is None or self.protocol is None:
+            raise TLSSetupException()
 
         try:
-            self._original_transport = self.transport
             new_transport = await self.loop.start_tls(
-                                       transport=self.transport,
-                                       protocol=self,
-                                       sslcontext=self.tls_context,
-                                       server_side=True,
-                                       ssl_handshake_timeout=5.0)
-            self._reader._transport = new_transport
-            self._writer._transport = new_transport
-            self._tls_protocol = new_transport.get_protocol()
-            log.info("Connection upgraded to TLS after STARTTLS received")
+                transport=self.transport,
+                protocol=self.protocol,
+                sslcontext=self.tls_context,
+                server_side=True,
+                ssl_handshake_timeout=5.0,
+            )
+            if new_transport is None:
+                raise TLSSetupException()
+            self.transport = new_transport
 
+            # Streams currently expose transport via private attributes.
+            if (
+                self._reader is not None
+                and hasattr(self._reader, "_transport")
+            ):
+                self._reader._transport = new_transport
+            if (
+                self._writer is not None
+                and hasattr(self._writer, "_transport")
+            ):
+                self._writer._transport = new_transport
+            return new_transport
         except asyncio.CancelledError:
             raise
         except Exception as error:

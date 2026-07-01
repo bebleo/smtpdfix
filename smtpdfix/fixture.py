@@ -46,6 +46,7 @@ class SMTPDFix():
         # AuthController write it back over the configured one (#404).
         self.config = config or Config()
         self.hostname = hostname
+        self.sock = sock
         self.port = (
             int(port)
             if port is not None
@@ -56,6 +57,7 @@ class SMTPDFix():
         self.controller = AuthController(
             hostname=self.hostname,
             port=self.port,
+            sock=self.sock,
             config=self.config,
             authenticator=_Authenticator(self.config)
         )
