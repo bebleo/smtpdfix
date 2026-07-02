@@ -54,13 +54,19 @@ class SMTPDFix():
         )
 
     def __enter__(self) -> AuthController:
-        self.controller = AuthController(
-            hostname=self.hostname,
-            port=self.port,
-            sock=self.sock,
-            config=self.config,
-            authenticator=_Authenticator(self.config)
-        )
+        if self.sock is not None:
+            self.controller = AuthController(
+                sock=self.sock,
+                config=self.config,
+                authenticator=_Authenticator(self.config)
+            )
+        else:
+            self.controller = AuthController(
+                hostname=self.hostname,
+                port=self.port,
+                config=self.config,
+                authenticator=_Authenticator(self.config)
+            )
         self.controller.start()
         return self.controller
 
