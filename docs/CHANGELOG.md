@@ -10,6 +10,7 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Adds Python 3.15 to CI testing in place of Python 3.14 as the latest tested version. [Issue #498](https://github.com/bebleo/smtpdfix/issues/498)
 - Adds a changelog skill describing how to update `docs/CHANGELOG.md`. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
 - Adds Copilot instructions requiring changelog entries for repository changes and reviews. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
 
