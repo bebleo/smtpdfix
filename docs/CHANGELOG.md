@@ -1,5 +1,12 @@
 # Change Log
 
+## Version 0.5.4
+
+Release Date: Unreleased
+
+- Adds a changelog skill describing how to update `docs/CHANGELOG.md`. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
+- Adds Copilot instructions requiring changelog entries for repository changes and reviews. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
+
 ## Version 0.5.3
 
 Release Date: 2025-11-20
