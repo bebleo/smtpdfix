@@ -4,6 +4,12 @@
 
 Release Date: Unreleased
 
+**Breaking Changes**
+
+- Removes macOS testing from the CI workflows. [Issue #495](https://github.com/bebleo/smtpdfix/issues/495)
+
+**Fixes & Maintenance**
+
 - Adds a changelog skill describing how to update `docs/CHANGELOG.md`. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
 - Adds Copilot instructions requiring changelog entries for repository changes and reviews. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
 
