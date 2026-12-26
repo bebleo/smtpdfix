@@ -1,7 +1,5 @@
-# Repository instructions
+# GitHub Copilot Instructions
 
-## Changelog
+Read `./AGENTS.md` as the starting point for repository instructions. It is the canonical source for AI coding-agent guidance.
 
-- Every modification (code, tests, docs, CI, dependencies, packaging) must add an entry to `docs/CHANGELOG.md`.
-- Use the `changelog` skill (`.github/skills/changelog/SKILL.md`) and follow the existing entry structure.
-- When reviewing changes, check that a changelog entry is present and accurate, and flag it if missing.
+Reusable AI skills are maintained under `./.agents/skills/`; the changelog skill is available there through `./.agents/skills/changelog/SKILL.md`.
