@@ -11,6 +11,7 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Fixes the `SMTPD_PORT` environment variable being ignored so that the fixture now binds the configured port instead of a random free one. [Issue #404](https://github.com/bebleo/smtpdfix/issues/404) reported by [chrisg89 (@chrisg89)](https://github.com/chrisg89)
 - Updates `pre-commit-hooks` from v5.0.0 to v6.0.0.
 - Updates `pyupgrade` from v3.19.1 to v3.22.0.
 - Updates `isort` from 6.0.1 to the 10.0.0b4 beta.

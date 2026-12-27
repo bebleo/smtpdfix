@@ -3,6 +3,7 @@ from pathlib import Path
 from smtplib import SMTP
 from typing import Any
 
+import portpicker
 from pytest import MonkeyPatch, TempPathFactory
 
 from smtpdfix import SMTPDFix
@@ -12,6 +13,30 @@ def test_smtpdfix(msg: EmailMessage) -> None:
     with SMTPDFix() as server, SMTP(server.hostname, server.port) as client:
         client.send_message(msg)
         assert len(server.messages) == 1
+
+
+def test_configured_port_env_var(monkeypatch: MonkeyPatch,
+                                 msg: EmailMessage) -> None:
+    # As reported in #404 the SMTPD_PORT environment variable was ignored
+    # and a random free port was bound instead of the configured one
+    port = portpicker.pick_unused_port()
+    monkeypatch.setenv("SMTPD_PORT", str(port))
+
+    with SMTPDFix() as server:
+        assert server.port == port
+        assert server.config.port == port
+        with SMTP(server.hostname, server.port) as client:
+            client.send_message(msg)
+            assert len(server.messages) == 1
+
+
+def test_port_argument_takes_priority(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setenv("SMTPD_PORT", str(portpicker.pick_unused_port()))
+    port = portpicker.pick_unused_port()
+
+    with SMTPDFix(port=port) as server:
+        assert server.port == port
+        assert server.config.port == port
 
 
 def test_misconfigured_socket(monkeypatch: MonkeyPatch,
