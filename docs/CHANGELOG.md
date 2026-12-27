@@ -10,6 +10,10 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Updates `pre-commit-hooks` from v5.0.0 to v6.0.0.
+- Updates `pyupgrade` from v3.19.1 to v3.22.0.
+- Updates `isort` from 6.0.1 to the 10.0.0b4 beta.
+- Updates `flake8` from 7.1.2 to 7.5.0.
 - Updates the tox test matrix to Python 3.11 through 3.15 and PyPy 3.11, removing older interpreter versions.
 - Adds shared `AGENTS.md` instructions and Claude/Copilot pointers for cross-tool AI compatibility, with reusable skills under `./.agents/skills/`.
 - Defines the repository root and standardizes root-relative paths in AI instructions.
