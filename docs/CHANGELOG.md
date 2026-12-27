@@ -15,6 +15,7 @@ Release Date: Unreleased
 - Updates `isort` from 6.0.1 to the 10.0.0b4 beta.
 - Updates `flake8` from 7.1.2 to 7.5.0.
 - Updates the tox test matrix to Python 3.11 through 3.15 and PyPy 3.11, removing older interpreter versions.
+- Updates package classifiers to Python 3.11 through 3.15 and configures `LICENSE` and `NOTICE*` as license files.
 - Adds shared `AGENTS.md` instructions and Claude/Copilot pointers for cross-tool AI compatibility, with reusable skills under `./.agents/skills/`.
 - Defines the repository root and standardizes root-relative paths in AI instructions.
 - Adds Python 3.15 to CI testing in place of Python 3.14 as the latest tested version. [Issue #498](https://github.com/bebleo/smtpdfix/issues/498)
