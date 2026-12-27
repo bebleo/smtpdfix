@@ -10,6 +10,8 @@ This fixture is intended to address cases where to test an application that send
 
 ## Installing
 
+Python 3.11 or later is required.
+
 To install using pip, first upgrade pip to the latest version to avoid any issues installing `cryptography`:
 
 ```bash

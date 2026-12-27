@@ -18,7 +18,7 @@ A clear and concise description of what you expected to happen.
 
 **Environment (please complete the following information):**
  - OS: [e.g. iOS]
- - Version [e.g. Python 3.10]
+ - Version [e.g. Python 3.11]
 
 **Additional context**
 Add any other context about the problem here.
