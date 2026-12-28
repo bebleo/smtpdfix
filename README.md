@@ -19,21 +19,14 @@ $ python -m pip install --upgrade pip
 $ pip install smtpdfix
 ```
 
-Or, if you're using setuptools, it can be included in the `extras_require` argument of a `setup.py` file:
+Alternatively, include it in your project's `pyproject.toml` as an optional test dependency:
 
-```python
-setup(
-    ...
-    extras_require={
-        "test": [
-            "pytest",
-            "smtpdfix",
-        ],
-    },
-)
+```toml
+[project.optional-dependencies]
+test = ["pytest", "smtpdfix"]
 ```
 
-and then installed with pip (-e assumes that you want your project to be editable):
+Then install it with pip (`-e` makes your project editable):
 
 ```bash
 $ python -m pip install --upgrade pip
@@ -186,6 +179,13 @@ Code is tested using tox:
 
 ```bash
 $ tox
+```
+
+To build source and wheel distributions, install the `build` frontend and run:
+
+```bash
+$ python -m pip install build
+$ python -m build .
 ```
 
 Quick tests can be handled by running pytest directly:

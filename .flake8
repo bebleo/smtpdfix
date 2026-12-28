@@ -1,0 +1,2 @@
+[flake8]
+exclude = env,venv,.venv,.tox,lib,bin
