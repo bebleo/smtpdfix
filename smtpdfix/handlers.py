@@ -4,7 +4,6 @@ import logging
 import secrets
 from datetime import datetime
 from email.message import Message as EmailMessage
-from typing import List
 
 from aiosmtpd.handlers import Message
 from aiosmtpd.smtp import MISSING, SMTP, AuthResult, auth_mechanism
@@ -13,12 +12,12 @@ log = logging.getLogger(__name__)
 
 
 class AuthMessage(Message):
-    def __init__(self, messages: List[EmailMessage]) -> None:
+    def __init__(self, messages: list[EmailMessage]) -> None:
         super().__init__()
         self._messages = messages
 
     @auth_mechanism("CRAM-MD5")
-    async def auth_CRAM_MD5(self, server: SMTP, args: List[str]) -> AuthResult:
+    async def auth_CRAM_MD5(self, server: SMTP, args: list[str]) -> AuthResult:
         log.debug("AUTH CRAM-MD5 received")
 
         # Generate challenge
@@ -41,7 +40,7 @@ class AuthMessage(Message):
         log.debug("AUTH CRAM-MD5 failed")
         return AuthResult(success=False, handled=False)
 
-    async def auth_LOGIN(self, server: SMTP, args: List[str]) -> AuthResult:
+    async def auth_LOGIN(self, server: SMTP, args: list[str]) -> AuthResult:
         log.info("AUTH LOGIN received")
 
         login = []
@@ -66,7 +65,7 @@ class AuthMessage(Message):
         log.info("AUTH LOGIN failed.")
         return AuthResult(success=False, handled=False)
 
-    async def auth_PLAIN(self, server: SMTP, args: List[str]) -> AuthResult:
+    async def auth_PLAIN(self, server: SMTP, args: list[str]) -> AuthResult:
         log.debug("AUTH PLAIN received")
 
         response = b""
@@ -75,7 +74,7 @@ class AuthMessage(Message):
         else:
             response = await server.challenge_auth("")
         decoded_resp = response.decode()
-        split_resp: List[str] = decoded_resp.split()
+        split_resp: list[str] = decoded_resp.split()
         if len(split_resp) < 2:
             return AuthResult(success=False, handled=False)
         if (

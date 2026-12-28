@@ -1,8 +1,9 @@
 import asyncio
 import logging
 import socket
+from collections.abc import Iterable
 from ssl import SSLContext
-from typing import Any, Dict, Iterable, Optional, Union
+from typing import Any
 
 from aiosmtpd.smtp import (DATA_SIZE_DEFAULT, SMTP, AuthCallbackType,
                            AuthenticatorType, TLSSetupException, syntax)
@@ -19,19 +20,19 @@ class _SMTP(SMTP):
             data_size_limit: int = DATA_SIZE_DEFAULT,
             enable_SMTPUTF8: bool = False,
             decode_data: bool = False,
-            hostname: Optional[str] = None,
-            ident: Optional[str] = None,
-            tls_context: Optional[SSLContext] = None,
+            hostname: str | None = None,
+            ident: str | None = None,
+            tls_context: SSLContext | None = None,
             require_starttls: bool = False,
             timeout: float = 300,
             auth_required: bool = False,
             auth_require_tls: bool = True,
-            auth_exclude_mechanism: Optional[Iterable[str]] = None,
-            auth_callback: Optional[AuthCallbackType] = None,
-            command_call_limit: Union[int, Dict[str, int], None] = None,
-            authenticator: Optional[AuthenticatorType] = None,
-            proxy_protocol_timeout: Optional[Union[int, float]] = None,
-            loop: Optional[asyncio.AbstractEventLoop] = None
+            auth_exclude_mechanism: Iterable[str] | None = None,
+            auth_callback: AuthCallbackType | None = None,
+            command_call_limit: int | dict[str, int] | None = None,
+            authenticator: AuthenticatorType | None = None,
+            proxy_protocol_timeout: int | float | None = None,
+            loop: asyncio.AbstractEventLoop | None = None
     ):
         if hostname:  # pragma: no cover
             _hostname = hostname

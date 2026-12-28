@@ -4,7 +4,6 @@ from collections import namedtuple
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
 from pathlib import Path
-from typing import Union
 
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -18,7 +17,7 @@ log = logging.getLogger(__name__)
 Cert = namedtuple("Cert", ["cert", "key"], defaults=[None, None])
 
 
-def _generate_certs(path: Union[Path, str],
+def _generate_certs(path: Path | str,
                     days: int = 365,
                     key_size: int = 2048,
                     separate_key: bool = False) -> Cert:
