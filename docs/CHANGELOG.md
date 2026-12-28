@@ -11,6 +11,7 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Disables markdownlint rules MD024 and MD036 for `docs/CHANGELOG.md`. [Issue #506](https://github.com/bebleo/smtpdfix/issues/506)
 - Updates `pre-commit-hooks` from v5.0.0 to v6.0.0.
 - Updates `pyupgrade` from v3.19.1 to v3.22.0.
 - Updates `isort` from 6.0.1 to the 10.0.0b4 beta.
