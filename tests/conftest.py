@@ -1,6 +1,6 @@
 import os
 from email.message import EmailMessage
-from typing import List, NamedTuple
+from typing import NamedTuple
 
 import pytest
 
@@ -14,7 +14,7 @@ class User(NamedTuple):
     password: str
 
 
-def pytest_collection_modifyitems(items: List[pytest.Item]) -> None:
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     # Mark each test as timing out after 10 seconds to prevent the server
     # hanging on errors. Note that this can lead to the entire test run
     # failing.
