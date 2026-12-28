@@ -4,7 +4,6 @@ import socket
 from collections.abc import Generator
 from typing import Any
 
-import portpicker
 import pytest
 
 from .authenticator import Authenticator

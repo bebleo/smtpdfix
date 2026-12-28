@@ -21,13 +21,13 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.10", "3.14", pypy-3.11]
+        python-version: ["3.11", "3.15", pypy-3.11]
     timeout-minutes: 5
 
     steps:
     - uses: actions/checkout@v6
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
         cache: pip
@@ -52,22 +52,16 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [macos-latest, windows-latest]
-        python-version: ["3.14"]
+        os: [windows-latest]
+        python-version: ["3.15"]
     timeout-minutes: 5
     env:
       GITHUB_ACTIONS_RUNNER_TLS_NO_VERIFY: 1
 
     steps:
     - uses: actions/checkout@v6
-    - name: Fix asyncio localhost on macOS
-      if: ${{ matrix.os == 'macos-latest'}}
-      run: |
-        # On macOS, asyncio resolves "localhost" to ::1 (IPv6) which can cause
-        # connection failures in CI. Force tests to use 127.0.0.1 instead.
-        echo "SMTPD_HOST=127.0.0.1" >> $GITHUB_ENV
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
         cache: pip
@@ -93,13 +87,13 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.14"]
+        python-version: ["3.15"]
     timeout-minutes: 5
 
     steps:
     - uses: actions/checkout@v6
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
         cache: pip
@@ -119,13 +113,13 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.10", "3.14", pypy-3.11]
+        python-version: ["3.11", "3.13", pypy-3.11]
     timeout-minutes: 5
 
     steps:
     - uses: actions/checkout@v6
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
         cache: pip

@@ -13,16 +13,16 @@ repos:
     -   id: debug-statements
     -   id: detect-private-key
 -   repo: https://github.com/asottile/pyupgrade
-    rev: v3.21.2
+    rev: v3.22.0
     hooks:
     -   id: pyupgrade
-        args: [--py310-plus]
+        args: [--py311-plus]
 -   repo: https://github.com/pycqa/isort
-    rev: 9.0.0a3
+    rev: 10.0.0b4
     hooks:
     -   id: isort
         name: isort (python)
 -   repo: https://github.com/PyCQA/flake8
-    rev: 7.3.0
+    rev: 7.5.0
     hooks:
     -   id: flake8

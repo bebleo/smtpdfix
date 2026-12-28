@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import socket
+from collections.abc import Iterable
 from ssl import SSLContext
 from typing import Any, cast
 

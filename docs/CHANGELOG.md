@@ -8,6 +8,35 @@ Release Date: TBD
 - Updated testing on macOS for GitHub Actions
 - Removed dependency on `aiosmtpd` and created a custom implementation.
 
+## Version 0.5.4
+
+Release Date: Unreleased
+
+**Breaking Changes**
+
+- Drops support for Python versions earlier than 3.11.
+- Removes macOS testing from the CI workflows. [Issue #495](https://github.com/bebleo/smtpdfix/issues/495)
+
+**Fixes & Maintenance**
+
+- Disables markdownlint rules MD024 and MD036 for `docs/CHANGELOG.md`. [Issue #506](https://github.com/bebleo/smtpdfix/issues/506)
+- Modernizes type hints to Python 3.11+ standards by removing `from __future__ import annotations`, replacing deprecated `typing.Union` and `typing.Optional` with modern `|` and `X | None` syntax across the codebase.
+- Fixes the `SMTPD_PORT` environment variable being ignored so that the fixture now binds the configured port instead of a random free one. [Issue #404](https://github.com/bebleo/smtpdfix/issues/404) reported by [chrisg89 (@chrisg89)](https://github.com/chrisg89)
+- Updates `pre-commit-hooks` from v5.0.0 to v6.0.0.
+- Updates `pyupgrade` from v3.19.1 to v3.22.0.
+- Updates `isort` from 6.0.1 to the 10.0.0b4 beta.
+- Updates `flake8` from 7.1.2 to 7.5.0.
+- Updates the tox test matrix to Python 3.11 through 3.15 and PyPy 3.11, removing older interpreter versions.
+- Updates the mypy and pyupgrade Python targets, minimum dependency markers, and tox dependency test matrix for Python 3.11.
+- Documents the Python 3.11 minimum and updates the bug report template example.
+- Updates package classifiers to Python 3.11 through 3.15 and configures `LICENSE` and `NOTICE*` as license files.
+- Adds shared `AGENTS.md` instructions and Claude/Copilot pointers for cross-tool AI compatibility, with reusable skills under `./.agents/skills/`.
+- Defines the repository root and standardizes root-relative paths in AI instructions.
+- Updates the development version to `0.5.4-dev` and documents the alpha, release-candidate, final-release, and changelog merge process in `AGENTS.md` and `README.md`.
+- Adds Python 3.15 to CI testing in place of Python 3.14 as the latest tested version. [Issue #498](https://github.com/bebleo/smtpdfix/issues/498)
+- Adds a changelog skill describing how to update `docs/CHANGELOG.md`. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
+- Adds Copilot instructions requiring changelog entries for repository changes and reviews. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
+
 ## Version 0.5.3
 
 Release Date: 2025-11-20
