@@ -1,0 +1,7 @@
+overrides:
+  - filter:
+      - docs/CHANGELOG.md
+    config:
+      MD024: false
+      MD036: false
+    combine: merge

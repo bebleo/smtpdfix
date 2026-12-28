@@ -11,6 +11,7 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Disables markdownlint rules MD024 and MD036 for `docs/CHANGELOG.md`. [Issue #506](https://github.com/bebleo/smtpdfix/issues/506)
 - Modernizes type hints to Python 3.11+ standards by removing `from __future__ import annotations`, replacing deprecated `typing.Union` and `typing.Optional` with modern `|` and `X | None` syntax across the codebase.
 - Fixes the `SMTPD_PORT` environment variable being ignored so that the fixture now binds the configured port instead of a random free one. [Issue #404](https://github.com/bebleo/smtpdfix/issues/404) reported by [chrisg89 (@chrisg89)](https://github.com/chrisg89)
 - Updates `pre-commit-hooks` from v5.0.0 to v6.0.0.
