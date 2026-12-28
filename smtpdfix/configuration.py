@@ -1,7 +1,7 @@
 import logging
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional, Tuple, Union
+from typing import TYPE_CHECKING, Any
 
 import portpicker
 
@@ -10,9 +10,9 @@ from .event_handler import EventHandler
 log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:  # pragma: no cover
-    PathType = Union[str, os.PathLike[Any]]
+    PathType = str | os.PathLike[Any]
 else:
-    PathType = Union[str, os.PathLike]
+    PathType = str | os.PathLike
 
 
 def _strtobool(val: str) -> bool:
@@ -43,7 +43,7 @@ class Config():
         # Sets an event handler on the object
         self.OnChanged = EventHandler()
 
-        self._host: Optional[str] = os.getenv("SMTPD_HOST", "localhost")
+        self._host: str | None = os.getenv("SMTPD_HOST", "localhost")
         self._port = int(
             os.getenv("SMTPD_PORT", portpicker.pick_unused_port())
         )
@@ -87,11 +87,11 @@ class Config():
         return bool(value)
 
     @property
-    def host(self) -> Optional[str]:
+    def host(self) -> str | None:
         return self._host
 
     @host.setter
-    def host(self, value: Optional[str]) -> None:
+    def host(self, value: str | None) -> None:
         self._host = value
         self.OnChanged()
 
@@ -150,12 +150,12 @@ class Config():
         self.OnChanged()
 
     @property
-    def ssl_cert_files(self) -> Tuple[Optional[str], Optional[str]]:
+    def ssl_cert_files(self) -> tuple[str | None, str | None]:
         return self._ssl_cert_files
 
     @ssl_cert_files.setter
     def ssl_cert_files(self,
-                       value: Union[str, Tuple[str, Optional[str]]]) -> None:
+                       value: str | tuple[str, str | None]) -> None:
         if isinstance(value, tuple):
             self._ssl_cert_files = (value[0], value[1])
         else:
