@@ -24,6 +24,7 @@ Release Date: Unreleased
 - Updates package classifiers to Python 3.11 through 3.15 and configures `LICENSE` and `NOTICE*` as license files.
 - Adds shared `AGENTS.md` instructions and Claude/Copilot pointers for cross-tool AI compatibility, with reusable skills under `./.agents/skills/`.
 - Defines the repository root and standardizes root-relative paths in AI instructions.
+- Updates the development version to `0.5.4-dev` and documents the alpha, release-candidate, final-release, and changelog merge process in `AGENTS.md` and `README.md`.
 - Adds Python 3.15 to CI testing in place of Python 3.14 as the latest tested version. [Issue #498](https://github.com/bebleo/smtpdfix/issues/498)
 - Adds a changelog skill describing how to update `docs/CHANGELOG.md`. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
 - Adds Copilot instructions requiring changelog entries for repository changes and reviews. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
