@@ -1,13 +1,14 @@
 import asyncio
 import errno
 import logging
+from collections.abc import Coroutine
 from contextlib import ExitStack
 from os import strerror
 from pathlib import Path
 from socket import create_connection
 from ssl import (CERT_NONE, CERT_OPTIONAL, Purpose, SSLContext,
                  create_default_context)
-from typing import Any, Coroutine, List, Optional
+from typing import Any
 
 from aiosmtpd.controller import Controller, get_localhost
 
@@ -24,13 +25,13 @@ log = logging.getLogger(__name__)
 
 class AuthController(Controller):
     def __init__(self,
-                 loop: Optional[asyncio.AbstractEventLoop] = None,
-                 hostname: Optional[str] = None,
-                 port: Optional[int] = None,
-                 ready_timeout: Optional[float] = None,
-                 ssl_context: Optional[SSLContext] = None,
-                 config: Optional[Config] = None,
-                 authenticator: Optional[Authenticator] = None,
+                 loop: asyncio.AbstractEventLoop | None = None,
+                 hostname: str | None = None,
+                 port: int | None = None,
+                 ready_timeout: float | None = None,
+                 ssl_context: SSLContext | None = None,
+                 config: Config | None = None,
+                 authenticator: Authenticator | None = None,
                  **kwargs: Any) -> None:
         self.config = config or Config()
         self._messages = kwargs.get("messages") or []
@@ -44,7 +45,7 @@ class AuthController(Controller):
         _loop = loop or asyncio.new_event_loop()
         _loop.set_exception_handler(self._handle_exception)
 
-        def context_or_none() -> Optional[SSLContext]:
+        def context_or_none() -> SSLContext | None:
             # Determines whether to return a sslContext or None to avoid a
             # situation where both could be used. Prefers STARTTLS to TLS.
             if (self.config.use_ssl and not self.config.use_starttls):
@@ -88,7 +89,7 @@ class AuthController(Controller):
 
         cert_file, key_file = self.config.ssl_cert_files
 
-        def _resolve_file(file_: Optional[str]) -> str:
+        def _resolve_file(file_: str | None) -> str:
             # NB: the paths are returned as strings becuase PYPY3 doesn't
             # support paths in sslcontext.load_cert_chain()
             if file_ and Path(file_).is_file():
@@ -196,5 +197,5 @@ class AuthController(Controller):
             _ = s.recv(1024)
 
     @property
-    def messages(self) -> List[Any]:
+    def messages(self) -> list[Any]:
         return self._messages.copy()
