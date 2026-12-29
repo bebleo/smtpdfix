@@ -23,7 +23,7 @@ The repository root is the top-level directory containing this file, `./AGENTS.m
 ## Releases
 
 - While development is in progress, use a development version such as `0.5.4-dev`.
-- Before a release, update `__version__` in `./smtpdfix/__init__.py` to match the release type:
+- Before a release, update `project.version` in `./pyproject.toml` to match the release type:
   - alpha: `0.5.4a1`;
   - release candidate: `0.5.4rc1`;
   - final release: `0.5.4`.

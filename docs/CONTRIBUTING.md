@@ -69,7 +69,7 @@ python -m build .
 
 ## Releases
 
-While development is in progress, the package version should use the development suffix, for example `0.5.4-dev`. Before publishing a release, update `__version__` in `smtpdfix/__init__.py` to the appropriate release version:
+While development is in progress, the package version should use the development suffix, for example `0.5.4-dev`. Before publishing a release, update `project.version` in `pyproject.toml` to the appropriate release version:
 
 - Alpha: `0.5.4a1`
 - Release candidate: `0.5.4rc1`

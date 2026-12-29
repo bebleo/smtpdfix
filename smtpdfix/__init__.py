@@ -1,3 +1,5 @@
+from importlib.metadata import version
+
 __all__ = (
     "AuthController",
     "Authenticator",
@@ -6,7 +8,7 @@ __all__ = (
     "smtpd",
     "SMTPDFix",
 )
-__version__ = "0.5.4-dev"
+__version__ = version("smtpdfix")
 
 from .authenticator import Authenticator
 from .configuration import Config
