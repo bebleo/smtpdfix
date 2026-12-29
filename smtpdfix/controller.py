@@ -2,12 +2,13 @@ import asyncio
 import errno
 import logging
 from collections.abc import Coroutine
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 from os import strerror
 from pathlib import Path
 from socket import create_connection
 from ssl import (CERT_NONE, CERT_OPTIONAL, Purpose, SSLContext,
                  create_default_context)
+from threading import Event
 from typing import Any
 
 from aiosmtpd.controller import Controller, get_localhost
@@ -116,45 +117,60 @@ class AuthController(Controller):
         self.smtpd.transport.close()
         self.server.close()
 
-    def _run(self, ready_event: Any) -> None:
-        asyncio.set_event_loop(self.loop)
+    def start(self) -> None:
         try:
-            # Need to do two-step assignments here to ensure IDEs can properly
-            # detect the types of the vars. Cannot use `assert isinstance`,
-            # because Python 3.6 in asyncio debug mode has a bug wherein
-            # CoroWrapper is not an instance of Coroutine
+            super().start()
+        except Exception as error:
+            # A failed SMTPDFix.__enter__ never gets a matching __exit__.
+            # A bind error comes from the worker before the SMTP factory
+            # runs. The readiness timeouts come from the calling thread.
+            if error is self._thread_exception:
+                failed_to_start = not self._factory_invoked.is_set()
+            else:
+                failed_to_start = isinstance(error, TimeoutError)
+            if failed_to_start:
+                self.stop()
+            raise
+
+    def _run(self, ready_event: Event) -> None:
+        asyncio.set_event_loop(self.loop)
+        startup = self.loop.create_task(self._start_server(ready_event))
+        self.loop.run_forever()
+
+        # stop() cancels tasks and stops the loop in the same callback.
+        # Give a pending bind a chance to finish cancelling before closing.
+        if not startup.done():
+            with suppress(asyncio.CancelledError):
+                self.loop.run_until_complete(startup)
+        if self.server is not None:
+            self.server.close()
+            self.loop.run_until_complete(self.server.wait_closed())
+        self.loop.close()
+
+    async def _start_server(self, ready_event: Event) -> None:
+        try:
             coro_kwargs = {}
             if self.ssl_context:
                 coro_kwargs["ssl_handshake_timeout"] = 5.0
 
+            # Keep the listener accessible to cleanup even if startup is
+            # cancelled between binding the socket and serving clients.
             srv_coro: ServerCoroutine = self.loop.create_server(
                 self._factory_invoker,
                 host=self.hostname,
                 port=self.port,
                 ssl=self.ssl_context,
+                start_serving=False,
                 **coro_kwargs
             )
             self.server_coro = srv_coro
-            srv: AsyncServer = self.loop.run_until_complete(srv_coro)
+            srv: AsyncServer = await srv_coro
             self.server = srv
-        except Exception as error:  # pragma: on-wsl; # pragma: no cover
-            # Usually will enter this part only if create_server() cannot bind
-            # to the specified host:port.
-            #
-            # Somehow WSL 1.0 (Windows Subsystem for Linux) allows multiple
-            # listeners on one port?!
-            # That is why we add "pragma: on-wsl" there, so this block will not
-            # affect coverage on WSL 1.0.
+            await srv.start_serving()
+        except Exception as error:
             self._thread_exception = error
             return
-        self.loop.call_soon(ready_event.set)
-        self.loop.run_forever()
-        self.server.close()
-        self.loop.run_until_complete(self.server.wait_closed())
-        self.loop.close()
-        # This done this way to accomodate type checking. Was originally the
-        # more sensible self.server = None
-        setattr(self, "server", None)
+        ready_event.set()
 
     def reset(self, persist_messages: bool = True) -> None:
         _running = False
