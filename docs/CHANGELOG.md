@@ -11,6 +11,9 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Moves package metadata and supported tool configuration to `pyproject.toml`, removes `setup.py` and `setup.cfg`, and retains flake8 exclusions in `.flake8`.
+- Requires setuptools 77.0.3 or later for PEP 639 license metadata and removes the unmatched `NOTICE*` license-file pattern.
+- Updates the README with `pyproject.toml` dependency and distribution build examples.
 - Disables markdownlint rules MD024 and MD036 for `docs/CHANGELOG.md`. [Issue #506](https://github.com/bebleo/smtpdfix/issues/506)
 - Modernizes type hints to Python 3.11+ standards by removing `from __future__ import annotations`, replacing deprecated `typing.Union` and `typing.Optional` with modern `|` and `X | None` syntax across the codebase.
 - Fixes the `SMTPD_PORT` environment variable being ignored so that the fixture now binds the configured port instead of a random free one. [Issue #404](https://github.com/bebleo/smtpdfix/issues/404) reported by [chrisg89 (@chrisg89)](https://github.com/chrisg89)
