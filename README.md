@@ -1,6 +1,6 @@
 # SMTPDFix: Test email, locally
 
-![build](https://github.com/bebleo/smtpdfix/actions/workflows/build/badge.svg)
+![build](https://github.com/bebleo/smtpdfix/actions/workflows/build.yml/badge.svg)
 
 A simple SMTP server based on `aiosmtpd` for use as a fixture with pytest that supports encryption and authentication. All this does is receives messages and appends them to a list as an `email.Message`.
 
@@ -156,60 +156,9 @@ Many libraries for sending email have built-in methods for testing and using the
 + **fastapi-mail**: has a `record_messsages()` method to intercept the mail. Instructions on how to suppress the sending of mail and implement it can be seen at [https://sabuhish.github.io/fastapi-mail/example/#unittests-using-fastapimail](https://sabuhish.github.io/fastapi-mail/example/#unittests-using-fastapimail)
 + **flask-mail**: has a method to suppress sending and capture the email for testing purposes. [Instructions](https://pythonhosted.org/Flask-Mail/#unit-tests-and-suppressing-emails)
 
-## Developing
+## Development
 
-To develop and test smtpdfix you will need to install:
-+ [pytest-asyncio](https://github.com/pytest-dev/pytest-asyncio) to run asynchronous tests,
-+ [pytest-cov](https://github.com/pytest-dev/pytest-cov) to ensure 100% code coverages,
-+ [pytest-timeout](https://github.com/pytest-dev/pytest-timeout) so that tests timeout,
-+ [isort](https://pycqa.github.io/isort/) to sort imports,
-+ [flake8](https://flake8.pycqa.org/en/latest/) to lint,
-+ [mypy](https://mypy.readthedocs.io/en/stable/) for type checking,, and finally
-+ [tox](https://tox.wiki/) to run a complete set of tests.
-
-To install all of these in a in a virtual environment for development:
-
-```bash
-$ python -m venv venv
-$ source venv/bin/activate
-$ pip install -e .[dev]
-```
-
-Code is tested using tox:
-
-```bash
-$ tox
-```
-
-To build source and wheel distributions, install the `build` frontend and run:
-
-```bash
-$ python -m pip install build
-$ python -m build .
-```
-
-Quick tests can be handled by running pytest directly:
-
-```bash
-$ pytest -p no:smtpd --cov
-```
-
-We include a [pre-commit](https://pre-commit.com/) configuration file to automate checks and clean up imports before pushing code. In order to install pre-commit git hooks:
-
-```bash
-$ pip install pre-commit
-$ pre-commit install
-```
-
-### Releases
-
-While development is in progress, the package version should use the development suffix, for example `0.5.4-dev`. Before publishing a release, update `__version__` in `smtpdfix/__init__.py` to the appropriate release version:
-
-- Alpha: `0.5.4a1`
-- Release candidate: `0.5.4rc1`
-- Final release: `0.5.4`
-
-For the first alpha, update the most recent changelog section to the alpha version and set the release date. Create a new changelog section for each subsequent alpha. When a release candidate is published, merge the entries from the alpha sections into the release-candidate section. When the final release is published, merge the entries from the release-candidate sections into the final release section. Set the changelog release date to the actual date for every released alpha, release candidate, or final release.
+See the [contributor guide](./docs/CONTRIBUTING.md) for development setup, testing, and the contribution workflow.
 
 ## Known Issues
 
