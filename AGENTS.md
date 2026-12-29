@@ -12,6 +12,14 @@ The repository root is the top-level directory containing this file, `./AGENTS.m
 - Use the `changelog` skill at `./.agents/skills/changelog/SKILL.md` and follow the existing entry structure.
 - When reviewing changes, check that a changelog entry is present and accurate, and flag it if missing.
 
+## Development
+
+- Read `./docs/CONTRIBUTING.md` for the verified development setup and validation commands.
+- Python 3.11 is the minimum supported version. `./tox.ini` defines compatibility, dependency, coverage, lint, and typing environments.
+- Run this repository's tests with `pytest -p no:smtpd`: `./tests/conftest.py` explicitly registers the pytest plugin under test, so automatic plugin loading must be disabled.
+- Preserve the configured 100% coverage threshold when changing behavior; add focused tests for new or changed behavior.
+- Keep changes scoped to the request and follow existing code and test patterns.
+
 ## Releases
 
 - While development is in progress, use a development version such as `0.5.4-dev`.

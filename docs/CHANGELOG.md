@@ -12,6 +12,13 @@ Release Date: Unreleased
 **Fixes & Maintenance**
 
 - Moves `CODE_OF_CONDUCT.md` to `docs/`. [Issue #483](https://github.com/bebleo/smtpdfix/issues/483)
+- Releases the SMTP listening socket when startup exceeds `ready_timeout` so the port can be reused immediately. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
+- Adds regression tests for startup timeouts, binding errors, and repeated attempts to start a running server. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
+- Removes the resolved startup timeout issue from the README known issues list. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
+- Adds `docs/CONTRIBUTING.md` with development setup, validation, packaging, releases, and a conventional contribution workflow.
+- Clarifies the contributor guide's pull request instructions for human contributors. [PR #514](https://github.com/bebleo/smtpdfix/pull/514)
+- Replaces the README development section with a link to the contributor guide.
+- Adds repository-specific testing and change-scope guidance for AI agents in `AGENTS.md`.
 - Moves package metadata and supported tool configuration to `pyproject.toml`, removes `setup.py` and `setup.cfg`, and retains flake8 exclusions in `.flake8`.
 - Requires setuptools 77.0.3 or later for PEP 639 license metadata and removes the unmatched `NOTICE*` license-file pattern.
 - Updates the README with `pyproject.toml` dependency and distribution build examples.
