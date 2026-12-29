@@ -46,3 +46,5 @@ The repository root is the top-level directory containing this file, `./AGENTS.m
 AI-specific reusable instructions live in `./.agents/skills/<skill-name>/SKILL.md`.
 
 Read the relevant skill before making a matching change. Tools that use repository-specific skills should discover them in `./.agents/skills/`; compatibility entry points may link back to this location.
+
+Use the `pull-request` skill (`./.agents/skills/pull-request/SKILL.md`) only when asked to open or update a pull request.
