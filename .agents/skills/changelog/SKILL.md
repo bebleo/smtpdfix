@@ -17,8 +17,8 @@ Every modification needs an entry in `./docs/CHANGELOG.md`.
 
 ## Steps
 
-1. Read the top of `./docs/CHANGELOG.md` and the `__version__` in `./smtpdfix/__init__.py`.
-2. If the newest section's version equals a version that is already released (its `Release Date` is a real date and matches `__version__`), add a new section above it for the next version using `Release Date: Unreleased`. Otherwise add to the existing unreleased section.
+1. Read the top of `./docs/CHANGELOG.md` and `project.version` in `./pyproject.toml`.
+2. If the newest section's version equals a version that is already released (its `Release Date` is a real date and matches `project.version`), add a new section above it for the next version using `Release Date: Unreleased`. Otherwise add to the existing unreleased section.
 3. Add one bullet per modification (dependency bumps, CI/tooling, docs and tests included), matching the style above. Mention removals or behaviour changes under `**Breaking Changes**`, and use `**Fixes & Maintenance**` when the section has both kinds of entries.
 4. Link the related issue or pull request when known; use `https://github.com/bebleo/smtpdfix/issues/N` URLs.
 5. Don't duplicate existing bullets or alter released sections.

@@ -11,6 +11,7 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Moves the package version definition to `pyproject.toml` and derives `smtpdfix.__version__` from installed distribution metadata.
 - Moves `CODE_OF_CONDUCT.md` to `docs/`. [Issue #483](https://github.com/bebleo/smtpdfix/issues/483)
 - Releases the SMTP listening socket when startup exceeds `ready_timeout` so the port can be reused immediately. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
 - Adds regression tests for startup timeouts, binding errors, and repeated attempts to start a running server. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
