@@ -11,6 +11,9 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Adds `docs/CONTRIBUTING.md` with development setup, validation, packaging, releases, and a conventional contribution workflow.
+- Replaces the README development section with a link to the contributor guide.
+- Adds repository-specific testing and change-scope guidance for AI agents in `AGENTS.md`.
 - Moves package metadata and supported tool configuration to `pyproject.toml`, removes `setup.py` and `setup.cfg`, and retains flake8 exclusions in `.flake8`.
 - Requires setuptools 77.0.3 or later for PEP 639 license metadata and removes the unmatched `NOTICE*` license-file pattern.
 - Updates the README with `pyproject.toml` dependency and distribution build examples.
