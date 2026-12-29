@@ -67,6 +67,10 @@ python -m pip install build
 python -m build .
 ```
 
+## Line Endings
+
+Tracked text files use LF line endings, enforced by `.gitattributes`. Before committing, run `git diff --check` and `git ls-files --eol` to confirm that no file is committed with CRLF or mixed endings.
+
 ## Releases
 
 While development is in progress, the package version should use the development suffix, for example `0.5.4-dev`. Before publishing a release, update `project.version` in `pyproject.toml` to the appropriate release version:

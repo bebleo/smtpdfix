@@ -20,6 +20,10 @@ Release Date: Unreleased
 - Clarifies the contributor guide's pull request instructions for human contributors. [PR #514](https://github.com/bebleo/smtpdfix/pull/514)
 - Replaces the README development section with a link to the contributor guide.
 - Adds repository-specific testing and change-scope guidance for AI agents in `AGENTS.md`.
+- Enforces LF line endings for tracked text files in `.gitattributes` and documents the check in `docs/CONTRIBUTING.md`.
+- Adds the `mixed-line-ending` pre-commit hook to rewrite CRLF and mixed line endings to LF.
+- Adds an on-demand `pull-request` skill for AI agents and links it from `AGENTS.md`.
+- Adds change-completion guidance to `AGENTS.md`: audit documentation for stale references, match validation to the outcome, report blocked actions, and reuse a single virtual environment.
 - Moves package metadata and supported tool configuration to `pyproject.toml`, removes `setup.py` and `setup.cfg`, and retains flake8 exclusions in `.flake8`.
 - Requires setuptools 77.0.3 or later for PEP 639 license metadata and removes the unmatched `NOTICE*` license-file pattern.
 - Updates the README with `pyproject.toml` dependency and distribution build examples.
