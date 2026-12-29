@@ -79,12 +79,16 @@ For the first alpha, update the most recent changelog section to the alpha versi
 
 ## Prepare a pull request
 
-Before opening a pull request:
+When your changes are ready, review them with `git diff` and make sure the relevant checks pass. Add a short entry to [the changelog](./CHANGELOG.md) describing your change. Use the existing unreleased section and follow the style of its other entries.
 
-1. Review the diff and remove unrelated changes.
-2. Update `docs/CHANGELOG.md` for every repository modification, following the changelog skill and the existing unreleased-section format.
-3. Run the checks relevant to your change and confirm they pass.
-4. Commit the changes and push your topic branch to your fork.
-5. Open a pull request against the appropriate project branch. Describe the change, its motivation, and the checks you ran; link related issues when applicable.
+Commit your changes and push your branch to your fork. Replace `path/to/changed-file` with the files you changed and `my-contribution` with your branch name:
 
-Review and respond to feedback, update the branch as needed, and confirm the required CI checks pass before the project maintainers merge the pull request.
+```bash
+git add path/to/changed-file
+git commit -m "Describe your change"
+git push -u origin my-contribution
+```
+
+On GitHub, open a pull request from your branch to the appropriate branch of `bebleo/smtpdfix`. Explain what you changed and why, list the checks you ran, and link any related issues.
+
+After opening the pull request, check the results of the automated checks and respond to reviewer feedback. If you need to make changes, commit them and push them to the same branch; GitHub will update the pull request automatically.
