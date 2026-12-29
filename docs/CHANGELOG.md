@@ -11,6 +11,7 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Moves `CODE_OF_CONDUCT.md` to `docs/`. [Issue #483](https://github.com/bebleo/smtpdfix/issues/483)
 - Moves package metadata and supported tool configuration to `pyproject.toml`, removes `setup.py` and `setup.cfg`, and retains flake8 exclusions in `.flake8`.
 - Requires setuptools 77.0.3 or later for PEP 639 license metadata and removes the unmatched `NOTICE*` license-file pattern.
 - Updates the README with `pyproject.toml` dependency and distribution build examples.
