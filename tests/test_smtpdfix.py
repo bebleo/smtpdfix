@@ -1,4 +1,5 @@
 from email.message import EmailMessage
+from importlib.metadata import version
 from pathlib import Path
 from smtplib import SMTP
 from typing import Any
@@ -6,7 +7,12 @@ from typing import Any
 import portpicker
 from pytest import MonkeyPatch, TempPathFactory
 
+import smtpdfix
 from smtpdfix import SMTPDFix
+
+
+def test_package_version() -> None:
+    assert smtpdfix.__version__ == version("smtpdfix")
 
 
 def test_smtpdfix(msg: EmailMessage) -> None:

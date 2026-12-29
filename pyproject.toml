@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "smtpdfix"
-dynamic = ["version"]
+version = "0.5.4-dev"
 description = "A SMTP server for use as a pytest fixture that implements encryption and authentication for testing."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -53,9 +53,6 @@ smtpd = "smtpdfix.fixture"
 
 [tool.setuptools]
 include-package-data = true
-
-[tool.setuptools.dynamic]
-version = {attr = "smtpdfix.__version__"}
 
 [tool.setuptools.packages.find]
 exclude = ["docs*", "requirements*", "tests*"]
