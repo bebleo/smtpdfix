@@ -1,3 +1,92 @@
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "smtpdfix"
+dynamic = ["version"]
+description = "A SMTP server for use as a pytest fixture that implements encryption and authentication for testing."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "James Warne", email = "james.warne@bebleo.com"}]
+classifiers = [
+    "Framework :: Pytest",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+]
+dependencies = [
+    "aiosmtpd",
+    "cryptography",
+    "portpicker",
+    "pytest",
+]
+
+[project.urls]
+Homepage = "https://github.com/bebleo/smtpdfix"
+Source = "https://github.com/bebleo/smtpdfix"
+Documentation = "https://github.com/bebleo/smtpdfix#readme"
+Issues = "https://github.com/bebleo/smtpdfix/issues"
+
+[project.optional-dependencies]
+testing = [
+    "flake8",
+    "isort",
+    "mypy",
+    "pytest-asyncio",
+    "pytest-cov",
+    "pytest-timeout",
+]
+dev = ["smtpdfix[testing]", "tox"]
+
+[project.entry-points.pytest11]
+smtpd = "smtpdfix.fixture"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = {attr = "smtpdfix.__version__"}
+
+[tool.setuptools.packages.find]
+exclude = ["docs*", "requirements*", "tests*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+smtpdfix = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["smtpdfix"]
+
+[tool.mypy]
+files = ["smtpdfix"]
+python_version = "3.11"
+disallow_any_generics = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+no_implicit_reexport = true
+warn_redundant_casts = true
+warn_unused_configs = true
+warn_unused_ignores = true
+warn_return_any = true
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = "portpicker.*"
+ignore_missing_imports = true
