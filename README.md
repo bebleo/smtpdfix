@@ -1,6 +1,6 @@
 # SMTPDFix: Test email, locally
 
-![build](https://github.com/bebleo/smtpdfix/workflows/build/badge.svg)
+![build](https://github.com/bebleo/smtpdfix/actions/workflows/build/badge.svg)
 
 A simple SMTP server based on `aiosmtpd` for use as a fixture with pytest that supports encryption and authentication. All this does is receives messages and appends them to a list as an `email.Message`.
 
