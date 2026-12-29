@@ -1,6 +1,6 @@
 # SMTPDFix: Test email, locally
 
-![build](https://github.com/bebleo/bebleo_smtpd_fixture/workflows/build/badge.svg)
+![build](https://github.com/bebleo/smtpdfix/actions/workflows/build.yml/badge.svg)
 
 A simple SMTP server based on `aiosmtpd` for use as a fixture with pytest that supports encryption and authentication. All this does is receives messages and appends them to a list as an `email.Message`.
 
@@ -10,6 +10,8 @@ This fixture is intended to address cases where to test an application that send
 
 ## Installing
 
+Python 3.11 or later is required.
+
 To install using pip, first upgrade pip to the latest version to avoid any issues installing `cryptography`:
 
 ```bash
@@ -17,21 +19,14 @@ $ python -m pip install --upgrade pip
 $ pip install smtpdfix
 ```
 
-Or, if you're using setuptools, it can be included in the `extras_require` argument of a `setup.py` file:
+Alternatively, include it in your project's `pyproject.toml` as an optional test dependency:
 
-```python
-setup(
-    ...
-    extras_require={
-        "test": [
-            "pytest",
-            "smtpdfix",
-        ],
-    },
-)
+```toml
+[project.optional-dependencies]
+test = ["pytest", "smtpdfix"]
 ```
 
-and then installed with pip (-e assumes that you want your project to be editable):
+Then install it with pip (`-e` makes your project editable):
 
 ```bash
 $ python -m pip install --upgrade pip
@@ -161,49 +156,14 @@ Many libraries for sending email have built-in methods for testing and using the
 + **fastapi-mail**: has a `record_messsages()` method to intercept the mail. Instructions on how to suppress the sending of mail and implement it can be seen at [https://sabuhish.github.io/fastapi-mail/example/#unittests-using-fastapimail](https://sabuhish.github.io/fastapi-mail/example/#unittests-using-fastapimail)
 + **flask-mail**: has a method to suppress sending and capture the email for testing purposes. [Instructions](https://pythonhosted.org/Flask-Mail/#unit-tests-and-suppressing-emails)
 
-## Developing
+## Development
 
-To develop and test smtpdfix you will need to install:
-+ [pytest-asyncio](https://github.com/pytest-dev/pytest-asyncio) to run asynchronous tests,
-+ [pytest-cov](https://github.com/pytest-dev/pytest-cov) to ensure 100% code coverages,
-+ [pytest-timeout](https://github.com/pytest-dev/pytest-timeout) so that tests timeout,
-+ [isort](https://pycqa.github.io/isort/) to sort imports,
-+ [flake8](https://flake8.pycqa.org/en/latest/) to lint,
-+ [mypy](https://mypy.readthedocs.io/en/stable/) for type checking,, and finally
-+ [tox](https://tox.wiki/) to run a complete set of tests.
-
-To install all of these in a in a virtual environment for development:
-
-```bash
-$ python -m venv venv
-$ source venv/bin/activate
-$ pip install -e .[dev]
-```
-
-Code is tested using tox:
-
-```bash
-$ tox
-```
-
-Quick tests can be handled by running pytest directly:
-
-```bash
-$ pytest -p no:smtpd --cov
-```
-
-We include a [pre-commit](https://pre-commit.com/) configuration file to automate checks and clean up imports before pushing code. In order to install pre-commit git hooks:
-
-```bash
-$ pip install pre-commit
-$ pre-commit install
-```
+See the [contributor guide](./docs/CONTRIBUTING.md) for development setup, testing, and the contribution workflow.
 
 ## Known Issues
 
 + Firewalls may interfere with the operation of the smtp server.
 + Authenticating with LOGIN and PLAIN mechanisms fails over TLS/SSL, but works with STARTTLS. [Issue #10](https://github.com/bebleo/smtpdfix/issues/10)
 + Currently no support for termination through signals. [Issue #4](https://github.com/bebleo/smtpdfix/issues/4)
-+ If the fixture start exceeds the `ready_timeout` and aborts the host and port are not consistently released and subsequent uses may result in an error. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
 
 Written with ☕ and ❤ in Montreal, QC

@@ -1,6 +1,7 @@
 import functools
+from collections.abc import Generator
 from pathlib import Path  # noqa: F401
-from typing import Any, Generator, List
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -97,7 +98,7 @@ def test_event_handler_fires(mock_Path: MagicMock,
     mock_Path.return_value = MagicMock()
     mock_Path.is_file = True
     config = Config()
-    result: List[Any] = []
+    result: list[Any] = []
     config.OnChanged += functools.partial(handler.handle, result)
     setattr(config, prop, 1)
     assert result.pop() is True
@@ -105,7 +106,7 @@ def test_event_handler_fires(mock_Path: MagicMock,
 
 def test_unset_event_handler(handler: FakeHandler) -> None:
     config = Config()
-    result: List[EventHandler] = []
+    result: list[EventHandler] = []
     prop = "auth_require_tls"  # chosen because it is alphabetically mo. 1
     func = functools.partial(handler.handle, result)
 

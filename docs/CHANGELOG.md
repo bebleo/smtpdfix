@@ -1,5 +1,45 @@
 # Change Log
 
+## Version 0.5.4
+
+Release Date: Unreleased
+
+**Breaking Changes**
+
+- Drops support for Python versions earlier than 3.11.
+- Removes macOS testing from the CI workflows. [Issue #495](https://github.com/bebleo/smtpdfix/issues/495)
+
+**Fixes & Maintenance**
+
+- Moves `CODE_OF_CONDUCT.md` to `docs/`. [Issue #483](https://github.com/bebleo/smtpdfix/issues/483)
+- Releases the SMTP listening socket when startup exceeds `ready_timeout` so the port can be reused immediately. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
+- Adds regression tests for startup timeouts, binding errors, and repeated attempts to start a running server. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
+- Removes the resolved startup timeout issue from the README known issues list. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
+- Adds `docs/CONTRIBUTING.md` with development setup, validation, packaging, releases, and a conventional contribution workflow.
+- Clarifies the contributor guide's pull request instructions for human contributors. [PR #514](https://github.com/bebleo/smtpdfix/pull/514)
+- Replaces the README development section with a link to the contributor guide.
+- Adds repository-specific testing and change-scope guidance for AI agents in `AGENTS.md`.
+- Moves package metadata and supported tool configuration to `pyproject.toml`, removes `setup.py` and `setup.cfg`, and retains flake8 exclusions in `.flake8`.
+- Requires setuptools 77.0.3 or later for PEP 639 license metadata and removes the unmatched `NOTICE*` license-file pattern.
+- Updates the README with `pyproject.toml` dependency and distribution build examples.
+- Disables markdownlint rules MD024 and MD036 for `docs/CHANGELOG.md`. [Issue #506](https://github.com/bebleo/smtpdfix/issues/506)
+- Modernizes type hints to Python 3.11+ standards by removing `from __future__ import annotations`, replacing deprecated `typing.Union` and `typing.Optional` with modern `|` and `X | None` syntax across the codebase.
+- Fixes the `SMTPD_PORT` environment variable being ignored so that the fixture now binds the configured port instead of a random free one. [Issue #404](https://github.com/bebleo/smtpdfix/issues/404) reported by [chrisg89 (@chrisg89)](https://github.com/chrisg89)
+- Updates `pre-commit-hooks` from v5.0.0 to v6.0.0.
+- Updates `pyupgrade` from v3.19.1 to v3.22.0.
+- Updates `isort` from 6.0.1 to the 10.0.0b4 beta.
+- Updates `flake8` from 7.1.2 to 7.5.0.
+- Updates the tox test matrix to Python 3.11 through 3.15 and PyPy 3.11, removing older interpreter versions.
+- Updates the mypy and pyupgrade Python targets, minimum dependency markers, and tox dependency test matrix for Python 3.11.
+- Documents the Python 3.11 minimum and updates the bug report template example.
+- Updates package classifiers to Python 3.11 through 3.15 and configures `LICENSE` and `NOTICE*` as license files.
+- Adds shared `AGENTS.md` instructions and Claude/Copilot pointers for cross-tool AI compatibility, with reusable skills under `./.agents/skills/`.
+- Defines the repository root and standardizes root-relative paths in AI instructions.
+- Updates the development version to `0.5.4-dev` and documents the alpha, release-candidate, final-release, and changelog merge process in `AGENTS.md` and `README.md`.
+- Adds Python 3.15 to CI testing in place of Python 3.14 as the latest tested version. [Issue #498](https://github.com/bebleo/smtpdfix/issues/498)
+- Adds a changelog skill describing how to update `docs/CHANGELOG.md`. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
+- Adds Copilot instructions requiring changelog entries for repository changes and reviews. [PR #493](https://github.com/bebleo/smtpdfix/pull/493)
+
 ## Version 0.5.3
 
 Release Date: 2025-11-20

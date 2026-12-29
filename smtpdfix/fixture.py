@@ -1,8 +1,8 @@
 import logging
 import os
-from typing import Any, Generator, Optional
+from collections.abc import Generator
+from typing import Any
 
-import portpicker
 import pytest
 
 from .authenticator import Authenticator
@@ -31,22 +31,26 @@ class _Authenticator(Authenticator):
     def verify(self, username: str) -> bool:
         raise NotImplementedError
 
-    def get_password(self, username: Optional[str]) -> str:
+    def get_password(self, username: str | None) -> str:
         return str(self.config.login_password)
 
 
 class SMTPDFix():
     def __init__(self,
-                 hostname: Optional[str] = None,
-                 port: Optional[int] = None,
-                 config: Optional[Config] = None) -> None:
+                 hostname: str | None = None,
+                 port: int | None = None,
+                 config: Config | None = None) -> None:
+        # The config is built first because an unset port argument falls back
+        # to its port, which honours SMTPD_PORT and SMTPD_HOST from the
+        # environment. Picking a fresh random port here instead would have
+        # AuthController write it back over the configured one (#404).
+        self.config = config or Config()
         self.hostname = hostname
         self.port = (
             int(port)
             if port is not None
-            else portpicker.pick_unused_port()
+            else self.config.port
         )
-        self.config = config or Config()
 
     def __enter__(self) -> AuthController:
         self.controller = AuthController(
