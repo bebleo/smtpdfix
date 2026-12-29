@@ -19,6 +19,15 @@ The repository root is the top-level directory containing this file, `./AGENTS.m
 - Run this repository's tests with `pytest -p no:smtpd`: `./tests/conftest.py` explicitly registers the pytest plugin under test, so automatic plugin loading must be disabled.
 - Preserve the configured 100% coverage threshold when changing behavior; add focused tests for new or changed behavior.
 - Keep changes scoped to the request and follow existing code and test patterns.
+- Create one `.venv` as described in `./docs/CONTRIBUTING.md` and reuse it; system Python is externally managed (PEP 668). Run installs as separate commands, not inside long chained commands.
+
+## Completing a Change
+
+- Before finishing, search live documentation and AI instructions (`./README.md`, `./docs/`, `./AGENTS.md`, `./.agents/skills/`) for references made stale by the change (behavior, files, commands, versions) and update them.
+- Choose validation that matches the outcome requested (for example, build both the source and wheel distributions when packaging changes) and run `git diff --check`.
+- Do not commit or report success while a check is failing. Report skipped, failed, or blocked checks and actions accurately.
+- If an action is denied, do not retry or work around it; continue only independent work and report what was blocked.
+- Edit files with the editing tools and preserve each file's existing line endings.
 
 ## Releases
 
@@ -27,6 +36,7 @@ The repository root is the top-level directory containing this file, `./AGENTS.m
   - alpha: `0.5.4a1`;
   - release candidate: `0.5.4rc1`;
   - final release: `0.5.4`.
+- Packaging normalizes `0.5.4-dev` to `0.5.4.dev0` in distribution metadata, so `smtpdfix.__version__` reports the normalized form.
 - For the first alpha, modify the most recent changelog section to use the alpha version and set its real release date. Each subsequent alpha gets a new changelog section.
 - When releasing a release candidate, merge the entries from all alpha sections into the release-candidate section. When releasing the final version, merge the entries from all release-candidate sections into the final release section.
 - Set the changelog release date to the actual release date for each released alpha, release candidate, or final release.
