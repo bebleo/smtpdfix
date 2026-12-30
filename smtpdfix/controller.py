@@ -9,9 +9,10 @@ from socket import create_connection
 from ssl import (CERT_NONE, CERT_OPTIONAL, Purpose, SSLContext,
                  create_default_context)
 from threading import Event
-from typing import Any
+from typing import Any, cast
 
 from aiosmtpd.controller import Controller, get_localhost
+from aiosmtpd.smtp import SMTP
 
 from .authenticator import Authenticator
 from .configuration import Config
@@ -22,6 +23,11 @@ AsyncServer = asyncio.base_events.Server
 ServerCoroutine = Coroutine[Any, Any, asyncio.base_events.Server]
 
 log = logging.getLogger(__name__)
+
+
+class _ClosingProtocol(asyncio.Protocol):
+    def connection_made(self, transport: asyncio.BaseTransport) -> None:
+        transport.close()
 
 
 class AuthController(Controller):
@@ -83,6 +89,15 @@ class AuthController(Controller):
                      auth_require_tls=self.config.auth_require_tls,
                      tls_context=context,
                      authenticator=self._authenticator)
+
+    def _factory_invoker(self) -> asyncio.BaseProtocol:
+        protocol = super()._factory_invoker()
+        if isinstance(protocol, SMTP):
+            return cast(asyncio.BaseProtocol, protocol)
+        # factory() failed and aiosmtpd substituted a placeholder that never
+        # closes its connection. That leaks the transport and, from Python
+        # 3.12, blocks Server.wait_closed() when stopping.
+        return _ClosingProtocol()
 
     def _get_ssl_context(self) -> SSLContext:
         if self._ssl_context is not None:
@@ -208,7 +223,8 @@ class AuthController(Controller):
                 client_context = create_default_context(Purpose.SERVER_AUTH)
                 client_context.check_hostname = False
                 client_context.verify_mode = CERT_NONE
-                s = client_context.wrap_socket(s, server_hostname=hostname)
+                s = stk.enter_context(
+                    client_context.wrap_socket(s, server_hostname=hostname))
 
             _ = s.recv(1024)
 
