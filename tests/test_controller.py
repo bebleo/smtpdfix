@@ -118,9 +118,9 @@ def test_missing_certs(request: FixtureRequest, msg: EmailMessage) -> None:
                             port=_config.port,
                             config=_config,
                             authenticator=_authenticator)
+    request.addfinalizer(server.stop)
     with pytest.raises(FileNotFoundError):
         server.start()
-        server.stop()
 
 
 def test_custom_cert_and_key(request: FixtureRequest,
@@ -141,6 +141,25 @@ def test_custom_cert_and_key(request: FixtureRequest,
         client.send_message(msg)
 
     assert len(server.messages) == 1
+
+
+def test_trigger_server_closes_ssl_socket(
+        smtpd: AuthController,
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    wrapped: list[ssl.SSLSocket] = []
+    wrap_socket = ssl.SSLContext.wrap_socket
+
+    def spy(self: ssl.SSLContext, *args: Any,
+            **kwargs: Any) -> ssl.SSLSocket:
+        sock = wrap_socket(self, *args, **kwargs)
+        wrapped.append(sock)
+        return sock
+
+    monkeypatch.setattr(ssl.SSLContext, "wrap_socket", spy)
+    smtpd.config.use_ssl = True
+
+    assert len(wrapped) == 1
+    assert wrapped[0].fileno() == -1
 
 
 def test_TLS_not_supported(request: FixtureRequest,
