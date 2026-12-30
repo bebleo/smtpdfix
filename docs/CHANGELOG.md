@@ -8,6 +8,7 @@ Release Date: Unreleased
 
 - Drops support for Python versions earlier than 3.11.
 - Removes macOS testing from the CI workflows. [Issue #495](https://github.com/bebleo/smtpdfix/issues/495)
+- Requires TLS/SSL protocol v1.2 and greater to exclude insecure versions v1.0 and v1.1.
 
 **Fixes & Maintenance**
 
