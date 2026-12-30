@@ -6,7 +6,7 @@ from contextlib import ExitStack, suppress
 from os import strerror
 from pathlib import Path
 from socket import create_connection
-from ssl import (CERT_NONE, CERT_OPTIONAL, Purpose, SSLContext,
+from ssl import (CERT_NONE, CERT_OPTIONAL, Purpose, SSLContext, TLSVersion,
                  create_default_context)
 from threading import Event
 from typing import Any, cast
@@ -221,6 +221,7 @@ class AuthController(Controller):
 
             if self.config.use_ssl and not self.config.use_starttls:
                 client_context = create_default_context(Purpose.SERVER_AUTH)
+                client_context.minimum_version = TLSVersion.TLSv1_2
                 client_context.check_hostname = False
                 client_context.verify_mode = CERT_NONE
                 s = stk.enter_context(
