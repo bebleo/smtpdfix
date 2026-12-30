@@ -2,3 +2,4 @@ aiosmtpd==1.4.6
 cryptography==51.0.1
 portpicker==1.6.0
 pytest==9.2.0
+trustme==1.2.1

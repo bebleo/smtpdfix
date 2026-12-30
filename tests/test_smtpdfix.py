@@ -2,13 +2,13 @@ from email.message import EmailMessage
 from importlib.metadata import version
 from pathlib import Path
 from smtplib import SMTP
-from typing import Any
 
 import portpicker
 from pytest import MonkeyPatch, TempPathFactory
 
 import smtpdfix
 from smtpdfix import SMTPDFix
+from smtpdfix.certs import _generate_certs
 
 
 def test_package_version() -> None:
@@ -55,21 +55,17 @@ def test_misconfigured_socket(monkeypatch: MonkeyPatch,
                        "provided, or not known")
     monkeypatch.setattr("socket.gethostbyname", raise_GAIError)
 
-    from smtpdfix.certs import _generate_certs
     path = tmp_path_factory.mktemp("certs")
     _generate_certs(path)
 
     assert Path.joinpath(path, "cert.pem").is_file()
 
 
-def test_configured_socket(monkeypatch: MonkeyPatch,
-                           tmp_path_factory: TempPathFactory) -> None:
-    # Ensure that a properly configured socket still works
-    import socket
-    monkeypatch.setattr(socket, "gethostname", lambda: "127.0.0.1")
-
-    from smtpdfix.certs import _generate_certs
+def test_generate_certs_with_separate_key(
+    tmp_path_factory: TempPathFactory
+) -> None:
     path = tmp_path_factory.mktemp("certs")
-    _generate_certs(path)
+    _generate_certs(path, separate_key=True)
 
     assert Path.joinpath(path, "cert.pem").is_file()
+    assert Path.joinpath(path, "key.pem").is_file()

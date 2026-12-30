@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import errno
 import logging
 from collections.abc import Coroutine
@@ -15,11 +16,8 @@ from aiosmtpd.controller import Controller, get_localhost
 
 from .authenticator import Authenticator
 from .configuration import Config
-from .handlers import AuthMessage
-from .smtp import _SMTP
-
-AsyncServer = asyncio.base_events.Server
-ServerCoroutine = Coroutine[Any, Any, asyncio.base_events.Server]
+from .handlers import MISSING, AuthMessage
+from .smtp import _SMTP, TLSSetupException
 
 log = logging.getLogger(__name__)
 
@@ -38,8 +36,10 @@ class AuthController(Controller):
         self._messages = kwargs.get("messages") or []
         self._ssl_context = ssl_context
         self._authenticator = authenticator
+        self._sock = sock
 
-        _handler = AuthMessage(messages=self._messages)
+        self.handler = AuthMessage(messages=self._messages)
+
         _hostname = hostname or self.config.host
         _port = int(port or self.config.port)
         _ready_timeout = float(ready_timeout or self.config.ready_timeout)
@@ -73,17 +73,6 @@ class AuthController(Controller):
         self.config.OnChanged += self.reset
         log.info(f"SMTPDFix running on {self.hostname}:{self.port}")
 
-    def factory(self) -> _SMTP:
-        use_starttls = self.config.use_starttls
-        context = self._get_ssl_context() if use_starttls else None
-
-        return _SMTP(handler=self.handler,
-                     require_starttls=self.config.use_starttls,
-                     auth_required=self.config.enforce_auth,
-                     auth_require_tls=self.config.auth_require_tls,
-                     tls_context=context,
-                     authenticator=self._authenticator)
-
     def _get_ssl_context(self) -> SSLContext:
         if self._ssl_context is not None:
             return self._ssl_context
@@ -95,10 +84,9 @@ class AuthController(Controller):
             # support paths in sslcontext.load_cert_chain()
             if file_ and Path(file_).is_file():
                 return str(Path(file_))
-
-            raise FileNotFoundError(errno.ENOENT,
-                                    strerror(errno.ENOENT),
-                                    file_)
+            raise FileNotFoundError(
+                errno.ENOENT, strerror(errno.ENOENT), file_
+            )
 
         cert_path = _resolve_file(cert_file)
         key_path = _resolve_file(key_file) if key_file else None
@@ -109,13 +97,13 @@ class AuthController(Controller):
         context.load_cert_chain(cert_path, keyfile=key_path)
         return context
 
-    def _handle_exception(self, loop: Any, context: Any) -> None:
-        loop.default_exception_handler(context)
-
-        status = "421 Service not available. Closing connection."
-        asyncio.ensure_future(self.smtpd.push(status))
-        self.smtpd.transport.close()
-        self.server.close()
+    @property
+    def ssl_context(self) -> SSLContext | None:
+        if self.config.use_ssl and not self.config.use_starttls:
+            context = self._get_ssl_context()
+            context.verify_mode = CERT_OPTIONAL
+            return context
+        return None
 
     def start(self) -> None:
         try:
@@ -169,6 +157,7 @@ class AuthController(Controller):
             await srv.start_serving()
         except Exception as error:
             self._thread_exception = error
+            ready_event.set()
             return
         ready_event.set()
 
@@ -199,18 +188,109 @@ class AuthController(Controller):
             self.start()
 
     def _trigger_server(self) -> None:
-        hostname = self.hostname or get_localhost()
-        with ExitStack() as stk:
-            conn = create_connection((hostname, self.port), 1.0)
-            s = stk.enter_context(conn)
+        if self._sock is not None:
+            return
 
+        hostname = self.hostname or "localhost"
+        with create_connection((hostname, self.port), 1.0) as conn:
+            s: Any = conn
             if self.config.use_ssl and not self.config.use_starttls:
                 client_context = create_default_context(Purpose.SERVER_AUTH)
                 client_context.check_hostname = False
                 client_context.verify_mode = CERT_NONE
                 s = client_context.wrap_socket(s, server_hostname=hostname)
-
             _ = s.recv(1024)
+
+    def start(self) -> None:
+        if self._started:
+            return
+
+        if self.config.use_starttls or self.config.use_ssl:
+            # Validate certs early so start() fails fast.
+            self._get_ssl_context()
+
+        ready_event = threading.Event()
+        self.thread = threading.Thread(
+            target=self._run, args=(ready_event,), daemon=True
+        )
+        self.thread.start()
+
+        if not ready_event.wait(self.ready_timeout):
+            raise TimeoutError("SMTP server startup timed out")
+
+        if self._thread_exception is not None:
+            raise self._thread_exception
+
+        self._trigger_server()
+        self._started = True
+
+    def stop(self, no_assert: bool = False) -> None:
+        if not self._started:
+            if no_assert:
+                return
+            raise AssertionError("SMTP server is not running")
+
+        if self.loop.is_closed():
+            self._started = False
+            return
+
+        self.loop.call_soon_threadsafe(self.loop.stop)
+
+        if self.thread is not None and self.thread.is_alive():
+            self.thread.join(timeout=self.ready_timeout)
+
+        self._close_loop()
+
+        self._started = False
+
+    def _close_loop(self) -> None:
+        if self.loop.is_closed() or self.loop.is_running():
+            return
+
+        try:
+            self.loop.run_until_complete(self.loop.shutdown_asyncgens())
+        except Exception:
+            pass
+
+        try:
+            self.loop.run_until_complete(self.loop.shutdown_default_executor())
+        except Exception:
+            pass
+
+        self.loop.close()
+
+    def reset(self, persist_messages: bool = True) -> None:
+        was_running = self._started
+        if was_running:
+            self.stop()
+        else:
+            self._close_loop()
+
+        self.config.OnChanged -= self.reset
+        if not persist_messages:
+            self._messages.clear()
+
+        self.hostname = self.config.host
+        self.port = int(self.config.port)
+
+        self.loop = asyncio.new_event_loop()
+        self.loop.set_exception_handler(self._handle_exception)
+
+        self.config.OnChanged += self.reset
+
+        if was_running:
+            self.start()
+
+    def _handle_exception(
+        self, loop: asyncio.AbstractEventLoop, context: Any
+    ) -> None:
+        loop.default_exception_handler(context)
+        for writer in list(self._clients):
+            transport = writer.transport
+            if transport is not None:
+                transport.close()
+        if self.server is not None:
+            self.server.close()
 
     @property
     def messages(self) -> list[Any]:
