@@ -47,7 +47,7 @@ testing = [
     "pytest-cov>=4.0.0",
     "pytest-timeout>=1.0.0",
 ]
-dev = ["smtpdfix[testing]", "tox"]
+dev = ["smtpdfix[testing]", "tox", "uv"]
 
 [project.entry-points.pytest11]
 smtpd = "smtpdfix.fixture"
