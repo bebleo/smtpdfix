@@ -43,7 +43,7 @@ Run the full tox matrix before submitting when practical:
 tox
 ```
 
-The configured tox environments cover supported CPython and PyPy versions, selected minimum and latest dependency sets, coverage, lint, and typing. CI requires 100% test coverage. You can run the main checks directly:
+The configured tox environments cover supported CPython and PyPy versions, selected minimum dependency sets, coverage, lint, and typing. CI requires 100% test coverage. You can run the main checks directly:
 
 ```bash
 pytest -p no:smtpd --cov --no-cov-on-fail --cov-fail-under=100
@@ -51,6 +51,20 @@ isort --check .
 flake8 .
 mypy
 ```
+
+To test the minimum declared dependency versions on all supported CPython and
+PyPy interpreters, install [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and make those interpreters available on your `PATH`, then run:
+
+```bash
+tox run -m mindeps
+```
+
+These environments resolve dependencies with uv and stop at the first test
+failure. The GitHub Actions minimum-dependency job runs the same resolution on
+Ubuntu with the oldest and newest supported CPython versions. On PyPy, some
+dependencies may need to be built from source; this can require a C compiler,
+Rust, and OpenSSL and libffi development headers.
 
 Install and run pre-commit if you want the configured hooks to check changes automatically:
 

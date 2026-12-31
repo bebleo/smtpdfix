@@ -17,6 +17,7 @@ The repository root is the top-level directory containing this file, `./AGENTS.m
 - Read `./docs/CONTRIBUTING.md` for the verified development setup and validation commands.
 - Python 3.11 is the minimum supported version. `./tox.ini` defines compatibility, dependency, coverage, lint, and typing environments.
 - Run this repository's tests with `pytest -p no:smtpd`: `./tests/conftest.py` explicitly registers the pytest plugin under test, so automatic plugin loading must be disabled.
+- For minimum-dependency tests, run `tox run -m mindeps` first; its environments stop at the first test failure. When fixing failures, rerun only the affected environment with `tox run -e ENV -- --lf --lfnf=none` until its failed tests pass. Do not recreate the tox environment or clear its pytest cache between retries. Retry installation or collection errors as needed, and run the complete `mindeps` label again to confirm all fixes.
 - Preserve the configured 100% coverage threshold when changing behavior; add focused tests for new or changed behavior.
 - Keep changes scoped to the request and follow existing code and test patterns.
 - Create one `.venv` as described in `./docs/CONTRIBUTING.md` and reuse it; system Python is externally managed (PEP 668). Run installs as separate commands, not inside long chained commands.
