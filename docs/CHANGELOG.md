@@ -8,6 +8,7 @@ Release Date: Unreleased
 
 - Drops support for Python versions earlier than 3.11.
 - Removes macOS testing from the CI workflows. [Issue #495](https://github.com/bebleo/smtpdfix/issues/495)
+- Requires TLS/SSL protocol v1.2 and greater to exclude insecure versions v1.0 and v1.1.
 
 **Fixes & Maintenance**
 
@@ -16,6 +17,13 @@ Release Date: Unreleased
 - Adds the `mindeps` tox label for all supported interpreters, documents its use, PyPy build prerequisites and fail-fast agent reruns, and points Dependabot at the project metadata.
 - Resolves minimum tox dependencies directly from `pyproject.toml` without an intermediate requirements file.
 - Removes redundant latest-dependency tox environments and simplifies the `mindeps` label.
+- Closes the SSL socket used to confirm the server started, which raised a `ResourceWarning` (reported by pytest as `PytestUnraisableExceptionWarning`) when `use_ssl` is enabled. [Issue #457](https://github.com/bebleo/smtpdfix/issues/457) reported by [John T. Wodder II (@jwodder)](https://github.com/jwodder)
+- Adds a regression test that the SSL startup probe socket is closed. [Issue #457](https://github.com/bebleo/smtpdfix/issues/457)
+- Treats warnings as errors in the test suite and sets pytest-asyncio's `asyncio_default_fixture_loop_scope` to `function` to remove its deprecation warning, ignoring only the unknown-option warning from older pytest-asyncio releases and aiosmtpd's use of the deprecated `typing.ByteString` on Python 3.15. [Issue #457](https://github.com/bebleo/smtpdfix/issues/457)
+- Orders the fixtures in `test_monkeypatch` so the patch is undone before the server stops, avoiding an unclosed event loop.
+- Closes the connection that confirms the server started when the SMTP factory fails. aiosmtpd's placeholder protocol left it open, leaking a transport and, from Python 3.12, blocking `stop()`.
+- Stops the server in `test_missing_certs`, which previously left it running.
+- Raises the Python 3.15 minimum test dependencies to pytest 8.2.0, pytest-asyncio 1.0.0, and pytest-timeout 1.3.1, the earliest versions that run without deprecation warnings on Python 3.15.
 - Moves the package version definition to `pyproject.toml` and derives `smtpdfix.__version__` from installed distribution metadata.
 - Moves `CODE_OF_CONDUCT.md` to `docs/`. [Issue #483](https://github.com/bebleo/smtpdfix/issues/483)
 - Releases the SMTP listening socket when startup exceeds `ready_timeout` so the port can be reused immediately. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)

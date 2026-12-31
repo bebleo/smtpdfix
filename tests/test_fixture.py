@@ -205,7 +205,8 @@ def test_mock_patch(smtpd: AuthController) -> None:
         assert repl.startswith(b"5.7.0 Authentication required")
 
 
-def test_monkeypatch(monkeypatch: MonkeyPatch, smtpd: AuthController) -> None:
+def test_monkeypatch(smtpd: AuthController, monkeypatch: MonkeyPatch) -> None:
+    # smtpd comes first so the patch is undone before the server stops.
     monkeypatch.setattr(smtpd.config, "enforce_auth", True)
     with SMTP(smtpd.hostname, smtpd.port) as client:
         client.helo()
