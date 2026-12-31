@@ -11,6 +11,11 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Declares minimum runtime and testing dependency versions in `pyproject.toml` and removes the separate minimum and latest requirements files.
+- Tests minimum dependencies with uv in Ubuntu CI on the oldest and newest supported CPython versions, stopping at the first failure and uploading a log.
+- Adds the `mindeps` tox label for all supported interpreters, documents its use, PyPy build prerequisites and fail-fast agent reruns, and points Dependabot at the project metadata.
+- Resolves minimum tox dependencies directly from `pyproject.toml` without an intermediate requirements file.
+- Removes redundant latest-dependency tox environments and simplifies the `mindeps` label.
 - Moves the package version definition to `pyproject.toml` and derives `smtpdfix.__version__` from installed distribution metadata.
 - Moves `CODE_OF_CONDUCT.md` to `docs/`. [Issue #483](https://github.com/bebleo/smtpdfix/issues/483)
 - Releases the SMTP listening socket when startup exceeds `ready_timeout` so the port can be reused immediately. [Issue #80](https://github.com/bebleo/smtpdfix/issues/80)
