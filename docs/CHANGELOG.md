@@ -12,8 +12,9 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Updates minimum pytest, pytest-asyncio, and pytest-timeout versions for Python 3.12 through 3.14 and expands the minimum-dependency CI matrix. [Issue #524](https://github.com/bebleo/smtpdfix/issues/524)
 - Declares minimum runtime and testing dependency versions in `pyproject.toml` and removes the separate minimum and latest requirements files.
-- Tests minimum dependencies with uv in Ubuntu CI on the oldest and newest supported CPython versions, stopping at the first failure and uploading a log.
+- Tests minimum dependencies with uv in Ubuntu CI on all supported CPython and PyPy versions, stopping at the first failure and uploading a log.
 - Adds the `mindeps` tox label for all supported interpreters, documents its use, PyPy build prerequisites and fail-fast agent reruns, and points Dependabot at the project metadata.
 - Resolves minimum tox dependencies directly from `pyproject.toml` without an intermediate requirements file.
 - Removes redundant latest-dependency tox environments and simplifies the `mindeps` label.
