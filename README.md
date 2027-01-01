@@ -1,7 +1,5 @@
 # SMTPDFix: Test email, locally
 
-![build](https://github.com/bebleo/smtpdfix/actions/workflows/build.yml/badge.svg)
-
 A simple SMTP server based on `aiosmtpd` for use as a fixture with pytest that supports encryption and authentication. All this does is receives messages and appends them to a list as an `email.Message`.
 
 ⚠ **Not intended for use with production systems.** ⚠
@@ -62,7 +60,7 @@ from smtplib import SMTP
 
 
 def test_sendmail(smtpd):
-    smptd.config.use_starttls = True
+    smtpd.config.use_starttls = True
     from_ = "from.addr@example.org"
     to_ = "to.addr@example.org"
     msg = (f"From: {from_}\r\n"
@@ -72,14 +70,14 @@ def test_sendmail(smtpd):
 
     with SMTP(smtpd.hostname, smtpd.port) as client:
         client.starttls()  # Note that you need to call starttls first.
-        client.sendmail(from_addr, to_addrs, msg)
+        client.sendmail(from_, to_, msg)
 
     assert len(smtpd.messages) == 1
 ```
 
 > As of version 0.2.7 the plugin automatically registers and it is not necessary to include it manually by adding `pytest_plugins = "smtpdfix"` to the module or conftest.py.
 
-The certificates included with the fixture will work for addresses localhost, localhost.localdomain, 127.0.0.1, 0.0.0.1, ::1. If using other addresses the key (key.pem) and certificate (cert.pem) must be in a location specified under `SMTP_SSL_CERTS_PATH`.
+The pytest fixture generates a self-signed certificate for localhost, localhost.localdomain, the system hostname, 127.0.0.1, 0.0.0.1, and ::1. For other addresses, supply a suitable certificate and key using `SMTPD_SSL_CERTIFICATE_FILE` and `SMTPD_SSL_KEY_FILE` or `smtpd.config.ssl_cert_files`. The standalone `SMTPDFix` context manager does not generate a certificate.
 
 ### Not as a fixture
 
@@ -114,22 +112,23 @@ Configuration is handled through properties in the `config` of the fixture and a
 
 Property         | Variable               | Default              | Description
 -----------------|------------------------|----------------------|------------
-`host`           | `SMTPD_HOST`           | `127.0.0.1` or `::1` | The hostname that the fixture will listen on.
+`host`           | `SMTPD_HOST`           | `localhost`          | The hostname that the fixture will listen on.
 `port`           | `SMTPD_PORT`           | `a random free port` | The port that the fixture will listen on.
 `ready_timeout`  | `SMTPD_READY_TIMEOUT`  | `10.0`               | The seconds the server will wait to start before raising a `TimeoutError`.
 `login_username` | `SMTPD_LOGIN_NAME`     | `user`               | Username for default authentication.
 `login_password` | `SMTPD_LOGIN_PASSWORD` | `password`           | Password for default authentication.
 `use_ssl`        | `SMTPD_USE_SSL`        | `False`              | Whether the fixture should use fixed TLS/SSL for transactions. If using smtplib requires that `SMTP_SSL` be used instead of `SMTP`.
-`use_starttls`   | `SMTPD_USE_STARTTLS`   | `False`              | Whether the fixture should use StartTLS to encrypt the connections. If using `smtplib` requires that `SMTP.starttls()` is called before other commands are issued. Overrides `use_tls` as the preferred method for securing communications with the client.
+`use_starttls`   | `SMTPD_USE_STARTTLS`   | `False`              | Whether the fixture should use StartTLS to encrypt the connections. If using `smtplib` requires that `SMTP.starttls()` is called before other commands are issued. Takes precedence over `use_ssl`.
 `enforce_auth`   | `SMTPD_ENFORCE_AUTH`   | `False`              | If set to true then the fixture refuses MAIL, RCPT, DATA commands until authentication is completed.
-`ssl_cert_files` | `SMTPD_SSL_CERT_FILE` and `SMTPD_SSL_KEY_FILE` | `("cert.pem", None)` | A tuple of the path for the certificate file and key file in PEM format. See [Resolving certificate and key paths](#resolving-certificate-and-key-paths) for more details.
+`auth_require_tls` | `SMTPD_AUTH_REQUIRE_TLS` | `True`            | Whether authentication requires TLS; see Known Issues for implicit SSL.
+`ssl_cert_files` | `SMTPD_SSL_CERTIFICATE_FILE` and `SMTPD_SSL_KEY_FILE` | `(None, None)` | Paths to the PEM certificate and optional key. The pytest fixture generates a certificate when `SMTPD_SSL_CERTIFICATE_FILE` is unset.
 
 ### Setting a custom SSL Certificate
 
 Assuming that the certificate and key are written in a single PEM file located at `./certificates/localhost.cert.pem` the following example will use the certificate for SSL encryption:
 
 ```python
-from smtplib import STMP_SSL
+from smtplib import SMTP_SSL
 
 
 def test_custom_certificate(smtpd):
@@ -144,7 +143,7 @@ def test_custom_certificate(smtpd):
            f"Foo bar")
 
     with SMTP_SSL(smtpd.hostname, smtpd.port) as client:
-        client.sendmail(from_addr, to_addrs, msg)
+        client.sendmail(from_, to_, msg)
 
     assert len(smtpd.messages) == 1
 ```
