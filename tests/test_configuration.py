@@ -15,7 +15,7 @@ values = [
     ("port", "5025", 5025, int),
     ("ready_timeout", 2.5, 2.5, float),
     ("ready_timeout", "2.5", 2.5, float),
-    ("login_name", "name", "name", str),
+    ("login_username", "name", "name", str),
     ("login_password", "word", "word", str),
     ("enforce_auth", "True", True, bool),
     ("enforce_auth", True, True, bool),
@@ -33,7 +33,6 @@ values = [
         ("./certs/key.pem", None),
         tuple),
     ("use_starttls", False, False, bool),
-    ("use_tls", True, True, bool),
     ("use_ssl", True, True, bool),
 ]
 props = [p for p in dir(Config) if isinstance(getattr(Config, p), property)]

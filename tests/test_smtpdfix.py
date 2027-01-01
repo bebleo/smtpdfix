@@ -5,6 +5,7 @@ from smtplib import SMTP
 from typing import Any
 
 import portpicker
+from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from pytest import MonkeyPatch, TempPathFactory
 
 import smtpdfix
@@ -73,3 +74,30 @@ def test_configured_socket(monkeypatch: MonkeyPatch,
     _generate_certs(path)
 
     assert Path.joinpath(path, "cert.pem").is_file()
+
+
+def test_generate_certs_combined_output(tmp_path: Path) -> None:
+    from smtpdfix.certs import _generate_certs
+
+    cert, key = _generate_certs(tmp_path)
+
+    assert cert == tmp_path.joinpath("cert.pem")
+    assert cert.is_file()
+    assert key is None
+    pem = cert.read_text()
+    assert load_pem_private_key(cert.read_bytes(), password=None)
+    assert "BEGIN CERTIFICATE" in pem
+
+
+def test_generate_certs_separate_output(tmp_path: Path) -> None:
+    from smtpdfix.certs import _generate_certs
+
+    cert, key = _generate_certs(tmp_path, separate_key=True)
+
+    assert cert == tmp_path.joinpath("cert.pem")
+    assert key == tmp_path.joinpath("key.pem")
+    assert cert.is_file()
+    assert key is not None
+    assert key.is_file()
+    assert "BEGIN CERTIFICATE" in cert.read_text()
+    assert load_pem_private_key(key.read_bytes(), password=None)
