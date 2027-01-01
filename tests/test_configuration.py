@@ -1,10 +1,9 @@
-import functools
 from collections.abc import Generator
-from pathlib import Path  # noqa: F401
+from functools import partial
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-import pytest
+from pytest import fixture, mark, raises
 
 from smtpdfix.configuration import Config, _strtobool
 from smtpdfix.event_handler import EventHandler
@@ -15,7 +14,7 @@ values = [
     ("port", "5025", 5025, int),
     ("ready_timeout", 2.5, 2.5, float),
     ("ready_timeout", "2.5", 2.5, float),
-    ("login_name", "name", "name", str),
+    ("login_username", "name", "name", str),
     ("login_password", "word", "word", str),
     ("enforce_auth", "True", True, bool),
     ("enforce_auth", True, True, bool),
@@ -33,7 +32,6 @@ values = [
         ("./certs/key.pem", None),
         tuple),
     ("use_starttls", False, False, bool),
-    ("use_tls", True, True, bool),
     ("use_ssl", True, True, bool),
 ]
 props = [p for p in dir(Config) if isinstance(getattr(Config, p), property)]
@@ -44,24 +42,24 @@ class FakeHandler():
         result.append(True)
 
 
-@pytest.fixture
+@fixture
 def handler() -> Generator[FakeHandler, None, None]:
     yield FakeHandler()
 
 
-@pytest.mark.parametrize("val", ["y", "yes", "t", "true", "on", "1"])
+@mark.parametrize("val", ["y", "yes", "t", "true", "on", "1"])
 def test_strtobool_true(val: str) -> None:
     assert _strtobool(val) is True
 
 
-@pytest.mark.parametrize("val", ["n", "no", "f", "false", "off", "0"])
+@mark.parametrize("val", ["n", "no", "f", "false", "off", "0"])
 def test_strtobool_false(val: str) -> None:
     assert _strtobool(val) is False
 
 
-@pytest.mark.parametrize("val", ["-1", "maybe", "error"])
+@mark.parametrize("val", ["-1", "maybe", "error"])
 def test_strtobool_error(val: str) -> None:
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         assert _strtobool(val) is False
 
 
@@ -70,7 +68,7 @@ def test_init() -> None:
     assert isinstance(config, Config)
 
 
-@pytest.mark.parametrize("attr, value, expected, type", values)
+@mark.parametrize("attr, value, expected, type", values)
 @patch("smtpdfix.configuration.Path.is_file")
 def test_set_values(mock_is_file: Any,
                     attr: str,
@@ -86,11 +84,11 @@ def test_set_values(mock_is_file: Any,
 
 def test_file_not_found():
     config = Config()
-    with pytest.raises(FileNotFoundError):
+    with raises(FileNotFoundError):
         config.ssl_cert_files = "rubbish"
 
 
-@pytest.mark.parametrize("prop", props)
+@mark.parametrize("prop", props)
 @patch("smtpdfix.configuration.Path.__new__")
 def test_event_handler_fires(mock_Path: MagicMock,
                              prop: str,
@@ -99,7 +97,7 @@ def test_event_handler_fires(mock_Path: MagicMock,
     mock_Path.is_file = True
     config = Config()
     result: list[Any] = []
-    config.OnChanged += functools.partial(handler.handle, result)
+    config.OnChanged += partial(handler.handle, result)
     setattr(config, prop, 1)
     assert result.pop() is True
 
@@ -108,7 +106,7 @@ def test_unset_event_handler(handler: FakeHandler) -> None:
     config = Config()
     result: list[EventHandler] = []
     prop = "auth_require_tls"  # chosen because it is alphabetically mo. 1
-    func = functools.partial(handler.handle, result)
+    func = partial(handler.handle, result)
 
     config.OnChanged += func
     setattr(config, prop, 1)

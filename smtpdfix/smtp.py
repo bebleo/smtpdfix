@@ -1,14 +1,14 @@
-import asyncio
-import logging
 import socket
+from asyncio import AbstractEventLoop, CancelledError
 from collections.abc import Iterable
+from logging import getLogger
 from ssl import SSLContext
 from typing import Any
 
 from aiosmtpd.smtp import (DATA_SIZE_DEFAULT, SMTP, AuthCallbackType,
                            AuthenticatorType, TLSSetupException, syntax)
 
-log = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 
 class _SMTP(SMTP):
@@ -32,7 +32,7 @@ class _SMTP(SMTP):
             command_call_limit: int | dict[str, int] | None = None,
             authenticator: AuthenticatorType | None = None,
             proxy_protocol_timeout: int | float | None = None,
-            loop: asyncio.AbstractEventLoop | None = None
+            loop: AbstractEventLoop | None = None
     ):
         if hostname:  # pragma: no cover
             _hostname = hostname
@@ -89,7 +89,7 @@ class _SMTP(SMTP):
             self._tls_protocol = new_transport.get_protocol()
             log.info("Connection upgraded to TLS after STARTTLS received")
 
-        except asyncio.CancelledError:
+        except CancelledError:
             raise
         except Exception as error:
             raise TLSSetupException() from error

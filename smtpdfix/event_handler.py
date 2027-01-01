@@ -1,10 +1,7 @@
-import logging
 from collections.abc import Callable
 from typing import Any
 
 CallableHandler = Callable[..., dict[Any, Any] | None]
-
-log = logging.getLogger(__name__)
 
 
 class EventHandler():

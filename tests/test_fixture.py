@@ -1,8 +1,9 @@
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from email.message import EmailMessage
+from hmac import HMAC
 from smtplib import (SMTP, SMTP_SSL, SMTPAuthenticationError,
                      SMTPResponseException)
-from unittest import mock
+from unittest.mock import patch
 
 from pytest import MonkeyPatch, raises
 
@@ -52,6 +53,26 @@ def test_AUTH_LOGIN_abort(smtpd: AuthController, user: User) -> None:
         assert code == 501
 
 
+def test_AUTH_LOGIN_invalid_base64(smtpd: AuthController) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, resp = client.docmd("AUTH", "LOGIN !!!")
+        assert code == 535
+
+
+def test_AUTH_LOGIN_invalid_utf8(smtpd: AuthController) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, resp = client.docmd("AUTH", "LOGIN")
+        assert code == 334
+        code, resp = client.docmd(b64encode(b"\xff").decode())
+        assert code == 535
+
+
 def test_AUTH_LOGIN_success(smtpd: AuthController, user: User) -> None:
     smtpd.config.use_starttls = True
     username = encode(user.username)
@@ -98,6 +119,100 @@ def test_AUTH_PLAIN_two_parts(smtpd: AuthController, user: User) -> None:
         assert code == 235
 
 
+def test_AUTH_PLAIN_NUL_delimited(smtpd: AuthController, user: User) -> None:
+    smtpd.config.use_starttls = True
+    credentials = (
+        b"\x00" + user.username.encode() + b"\x00" + user.password.encode()
+    )
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        response = b64encode(credentials).decode()
+        code, resp = client.docmd("AUTH", f"PLAIN {response}")
+        assert code == 235
+
+
+def test_AUTH_PLAIN_NUL_delimited_challenge(
+    smtpd: AuthController,
+    user: User,
+) -> None:
+    smtpd.config.use_starttls = True
+    credentials = (user.username.encode() + b"\x00" +
+                   user.username.encode() + b"\x00" +
+                   user.password.encode())
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, resp = client.docmd("AUTH", "PLAIN")
+        assert (code, resp) == (334, b"")
+        code, resp = client.docmd(b64encode(credentials).decode())
+        assert code == 235
+
+
+def test_AUTH_PLAIN_different_authorization_identity(
+    smtpd: AuthController,
+    user: User,
+) -> None:
+    smtpd.config.use_starttls = True
+    credentials = (
+        b"different\x00" + user.username.encode() + b"\x00" +
+        user.password.encode()
+    )
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        response = b64encode(credentials).decode()
+        code, resp = client.docmd("AUTH", f"PLAIN {response}")
+        assert code == 535
+
+
+def test_AUTH_PLAIN_abort(smtpd: AuthController) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, resp = client.docmd("AUTH", "PLAIN")
+        assert (code, resp) == (334, b"")
+        code, resp = client.docmd("*")
+        assert (code, resp) == (501, b"5.7.0 Auth aborted")
+        assert client.noop()[0] == 250
+
+
+def test_AUTH_PLAIN_malformed(smtpd: AuthController) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        enc = b64encode(b"user\x00missing-password").decode()
+        code, resp = client.docmd("AUTH", f"PLAIN {enc}")
+        assert code == 535
+
+
+def test_AUTH_PLAIN_invalid_base64(smtpd: AuthController) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, resp = client.docmd("AUTH", "PLAIN !!!")
+        assert code == 535
+
+
+def test_AUTH_PLAIN_invalid_utf8(smtpd: AuthController) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        enc = b64encode(b"\x00\xff\x00password").decode()
+        code, resp = client.docmd("AUTH", f"PLAIN {enc}")
+        assert code == 535
+        enc = b64encode(b"\xff").decode()
+        code, resp = client.docmd("AUTH", f"PLAIN {enc}")
+        assert code == 535
+        enc = b64encode(b"user").decode()
+        code, resp = client.docmd("AUTH", f"PLAIN {enc}")
+        assert code == 535
+
+
 def test_AUTH_PLAIN_failure(smtpd: AuthController, user: User) -> None:
     smtpd.config.use_starttls = True
     with SMTP(smtpd.hostname, smtpd.port) as client:
@@ -107,6 +222,91 @@ def test_AUTH_PLAIN_failure(smtpd: AuthController, user: User) -> None:
         code, resp = client.docmd("AUTH", f"PLAIN {enc}")
         assert code == 535
         assert resp == b"5.7.8 Authentication credentials invalid"
+
+
+def test_AUTH_CRAM_MD5_success(smtpd: AuthController, user: User) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, challenge = client.docmd("AUTH", "CRAM-MD5")
+        assert code == 334
+        challenge_bytes = b64decode(challenge)
+        digest = HMAC(
+            user.password.encode(),
+            challenge_bytes,
+            "md5",
+        ).hexdigest()
+        response = f"{user.username} {digest}".encode()
+        code, resp = client.docmd(b64encode(response).decode())
+        assert code == 235
+
+
+def test_AUTH_CRAM_MD5_unknown_username(smtpd: AuthController,
+                                        user: User) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, challenge = client.docmd("AUTH", "CRAM-MD5")
+        assert code == 334
+        challenge_bytes = b64decode(challenge)
+        digest = HMAC(
+            user.password.encode(),
+            challenge_bytes,
+            "md5",
+        ).hexdigest()
+        response = f"unknown {digest}".encode()
+        code, resp = client.docmd(b64encode(response).decode())
+        assert code == 535
+
+
+def test_AUTH_CRAM_MD5_abort(smtpd: AuthController) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, challenge = client.docmd("AUTH", "CRAM-MD5")
+        assert code == 334
+        code, resp = client.docmd("*")
+        assert (code, resp) == (501, b"5.7.0 Auth aborted")
+        assert client.noop()[0] == 250
+
+
+def test_AUTH_CRAM_MD5_malformed(smtpd: AuthController) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, challenge = client.docmd("AUTH", "CRAM-MD5")
+        assert code == 334
+        code, resp = client.docmd(b64encode(b"missing-digest").decode())
+        assert code == 535
+        code, challenge = client.docmd("AUTH", "CRAM-MD5")
+        assert code == 334
+        code, resp = client.docmd(b64encode(b"\xff abcdef").decode())
+        assert code == 535
+
+
+def test_AUTH_CRAM_MD5_wrong_password(
+    smtpd: AuthController,
+    user: User,
+) -> None:
+    smtpd.config.use_starttls = True
+    with SMTP(smtpd.hostname, smtpd.port) as client:
+        client.starttls()
+        client.ehlo()
+        code, challenge = client.docmd("AUTH", "CRAM-MD5")
+        assert code == 334
+        challenge_bytes = b64decode(challenge)
+        digest = HMAC(
+            b"wrong-password",
+            challenge_bytes,
+            "md5",
+        ).hexdigest()
+        response = f"{user.username} {digest}".encode()
+        code, resp = client.docmd(b64encode(response).decode())
+        assert code == 535
 
 
 def test_alt_port(smtpd: AuthController) -> None:
@@ -196,7 +396,7 @@ def test_sendmail(smtpd: AuthController) -> None:
     assert len(smtpd.messages) == 1
 
 
-@mock.patch.object(Config, "enforce_auth", True)
+@patch.object(Config, "enforce_auth", True)
 def test_mock_patch(smtpd: AuthController) -> None:
     with SMTP(smtpd.hostname, smtpd.port) as client:
         client.helo()
@@ -223,9 +423,11 @@ class TestDefaultAuthenticator:
         assert cls._auth.validate(user.username, user.password)
 
     def test_verify(cls, user: User) -> None:
-        with raises(NotImplementedError):
-            cls._auth.verify(user.username)
+        assert cls._auth.verify(user.username)
+        assert not cls._auth.verify("unknown")
 
     def test_get_password(cls, user: User) -> None:
         password = cls._auth.get_password(user.username)
         assert password == user.password
+        with raises(KeyError, match="unknown"):
+            cls._auth.get_password("unknown")

@@ -1,18 +1,21 @@
-import logging
 import socket
 from collections import namedtuple
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
+from logging import getLogger
 from pathlib import Path
 
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.asymmetric.rsa import generate_private_key
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.serialization import (Encoding,
+                                                          NoEncryption,
+                                                          PrivateFormat)
 from cryptography.x509 import (BasicConstraints, CertificateBuilder, DNSName,
                                IPAddress, Name, NameAttribute,
                                SubjectAlternativeName, random_serial_number)
 from cryptography.x509.oid import NameOID
 
-log = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 Cert = namedtuple("Cert", ["cert", "key"], defaults=[None, None])
 
@@ -44,14 +47,14 @@ def _generate_certs(path: Path | str,
     # DO NOT USE THIS FOR ANYTHING PRODUCTION RELATED, EVER!
     # Generate private key
     # 2048 is the minimum that works as of 3.9
-    key = rsa.generate_private_key(public_exponent=65537, key_size=key_size)
+    key = generate_private_key(public_exponent=65537, key_size=key_size)
     key_file = "key.pem" if separate_key else "cert.pem"
     key_path = Path(path).joinpath(key_file)
     with open(key_path, "ab") as f:
         f.write(key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            encryption_algorithm=serialization.NoEncryption(),
-            format=serialization.PrivateFormat.TraditionalOpenSSL
+            encoding=Encoding.PEM,
+            encryption_algorithm=NoEncryption(),
+            format=PrivateFormat.TraditionalOpenSSL
         ))
     log.debug("Private key generated")
 
@@ -90,11 +93,11 @@ def _generate_certs(path: Path | str,
             .add_extension(SubjectAlternativeName(alt_names), critical=False)
             .public_key(key.public_key())
             .add_extension(constraints, critical=False)
-            .sign(private_key=key, algorithm=hashes.SHA256()))
+            .sign(private_key=key, algorithm=SHA256()))
 
     cert_path = Path(path).joinpath("cert.pem")
     with open(cert_path, "ab") as f:
-        f.write(cert.public_bytes(serialization.Encoding.PEM))
+        f.write(cert.public_bytes(Encoding.PEM))
     log.debug("Certificate generated")
 
-    return Cert(cert_path, [key_path if separate_key else None])
+    return Cert(cert_path, key_path if separate_key else None)

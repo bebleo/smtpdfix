@@ -2,18 +2,26 @@
 
 ## Version 0.5.4
 
-Release Date: Unreleased
+Release Date: 2026-12-31
 
 **Breaking Changes**
 
 - Drops support for Python versions earlier than 3.11.
 - Removes macOS testing from the CI workflows. [Issue #495](https://github.com/bebleo/smtpdfix/issues/495)
-- Requires TLS/SSL protocol v1.2 and greater to exclude insecure versions v1.0 and v1.1.
 
 **Fixes & Maintenance**
 
+- Simplifies Python imports to use individual names where appropriate and removes redundant imports.
+- Fixes AUTH PLAIN to accept standard NUL-delimited credentials and handle aborted or malformed requests. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)
+- Fixes CRAM-MD5 to reject unknown usernames and handle aborted or malformed requests. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)
+- Rejects malformed AUTH LOGIN credentials without raising an exception. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)
+- Corrects configuration tests to use `login_username` and `use_ssl`, and fixes certificate generation to return the key path or `None` instead of a list. [Issue #525](https://github.com/bebleo/smtpdfix/issues/525)
+- Updates minimum pytest, pytest-asyncio, and pytest-timeout versions for Python 3.12 through 3.14 and expands the minimum-dependency CI matrix. [Issue #524](https://github.com/bebleo/smtpdfix/issues/524)
+- Sets the package version to `0.5.4` and updates release examples for future development.
+- Removes the README build badge and corrects SMTP examples and certificate and configuration documentation.
+- Uses TLS 1.2 or newer for the SSL startup probe; server TLS settings depend on the SSL context.
 - Declares minimum runtime and testing dependency versions in `pyproject.toml` and removes the separate minimum and latest requirements files.
-- Tests minimum dependencies with uv in Ubuntu CI on the oldest and newest supported CPython versions, stopping at the first failure and uploading a log.
+- Tests minimum dependencies with uv in Ubuntu CI on all supported CPython and PyPy versions, stopping at the first failure and uploading a log.
 - Adds the `mindeps` tox label for all supported interpreters, documents its use, PyPy build prerequisites and fail-fast agent reruns, and points Dependabot at the project metadata.
 - Resolves minimum tox dependencies directly from `pyproject.toml` without an intermediate requirements file.
 - Removes redundant latest-dependency tox environments and simplifies the `mindeps` label.
@@ -50,7 +58,7 @@ Release Date: Unreleased
 - Updates the tox test matrix to Python 3.11 through 3.15 and PyPy 3.11, removing older interpreter versions.
 - Updates the mypy and pyupgrade Python targets, minimum dependency markers, and tox dependency test matrix for Python 3.11.
 - Documents the Python 3.11 minimum and updates the bug report template example.
-- Updates package classifiers to Python 3.11 through 3.15 and configures `LICENSE` and `NOTICE*` as license files.
+- Updates package classifiers to Python 3.11 through 3.15.
 - Adds shared `AGENTS.md` instructions and Claude/Copilot pointers for cross-tool AI compatibility, with reusable skills under `./.agents/skills/`.
 - Defines the repository root and standardizes root-relative paths in AI instructions.
 - Updates the development version to `0.5.4-dev` and documents the alpha, release-candidate, final-release, and changelog merge process in `AGENTS.md` and `README.md`.

@@ -1,8 +1,8 @@
 import asyncio
-import errno
-import logging
 from collections.abc import Coroutine
 from contextlib import ExitStack, suppress
+from errno import ENOENT
+from logging import getLogger
 from os import strerror
 from pathlib import Path
 from socket import create_connection
@@ -22,7 +22,7 @@ from .smtp import _SMTP
 AsyncServer = asyncio.base_events.Server
 ServerCoroutine = Coroutine[Any, Any, asyncio.base_events.Server]
 
-log = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 
 class _ClosingProtocol(asyncio.Protocol):
@@ -111,8 +111,8 @@ class AuthController(Controller):
             if file_ and Path(file_).is_file():
                 return str(Path(file_))
 
-            raise FileNotFoundError(errno.ENOENT,
-                                    strerror(errno.ENOENT),
+            raise FileNotFoundError(ENOENT,
+                                    strerror(ENOENT),
                                     file_)
 
         cert_path = _resolve_file(cert_file)
