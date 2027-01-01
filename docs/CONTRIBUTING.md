@@ -62,7 +62,7 @@ tox run -m mindeps
 
 These environments resolve dependencies with uv and stop at the first test
 failure. The GitHub Actions minimum-dependency job runs the same resolution on
-Ubuntu with the oldest and newest supported CPython versions. On PyPy, some
+Ubuntu with all supported CPython and PyPy versions. On PyPy, some
 dependencies may need to be built from source; this can require a C compiler,
 Rust, and OpenSSL and libffi development headers.
 
