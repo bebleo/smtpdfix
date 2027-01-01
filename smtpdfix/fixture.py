@@ -1,16 +1,16 @@
-import logging
 import os
 from collections.abc import Generator
+from logging import getLogger
 from typing import Any
 
-import pytest
+from pytest import TempPathFactory, fixture
 
 from .authenticator import Authenticator
 from .certs import _generate_certs
 from .configuration import Config
 from .controller import AuthController
 
-log = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 
 class _Authenticator(Authenticator):
@@ -29,10 +29,12 @@ class _Authenticator(Authenticator):
         return False
 
     def verify(self, username: str) -> bool:
-        raise NotImplementedError
+        return username == self.config.login_username
 
     def get_password(self, username: str | None) -> str:
-        return str(self.config.login_password)
+        if username == self.config.login_username:
+            return str(self.config.login_password)
+        raise KeyError(username)
 
 
 class SMTPDFix():
@@ -66,9 +68,9 @@ class SMTPDFix():
         self.controller.stop()
 
 
-@pytest.fixture
+@fixture
 def smtpd(
-    tmp_path_factory: pytest.TempPathFactory
+    tmp_path_factory: TempPathFactory
 ) -> Generator[AuthController, None, None]:
     """A small SMTP server for use when testing applications that send email
     messages. To access the messages call `smtpd.messages` which returns a copy

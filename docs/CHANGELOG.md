@@ -12,6 +12,9 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Fixes AUTH PLAIN to accept standard NUL-delimited credentials and handle aborted or malformed requests. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)
+- Fixes CRAM-MD5 to reject unknown usernames and handle aborted or malformed requests. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)
+- Rejects malformed AUTH LOGIN credentials without raising an exception. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)
 - Corrects configuration tests to use `login_username` and `use_ssl`, and fixes certificate generation to return the key path or `None` instead of a list. [Issue #525](https://github.com/bebleo/smtpdfix/issues/525)
 - Updates minimum pytest, pytest-asyncio, and pytest-timeout versions for Python 3.12 through 3.14 and expands the minimum-dependency CI matrix. [Issue #524](https://github.com/bebleo/smtpdfix/issues/524)
 - Declares minimum runtime and testing dependency versions in `pyproject.toml` and removes the separate minimum and latest requirements files.
