@@ -12,6 +12,7 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Simplifies Python imports to use individual names where appropriate and removes redundant imports.
 - Fixes AUTH PLAIN to accept standard NUL-delimited credentials and handle aborted or malformed requests. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)
 - Fixes CRAM-MD5 to reject unknown usernames and handle aborted or malformed requests. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)
 - Rejects malformed AUTH LOGIN credentials without raising an exception. [Issue #526](https://github.com/bebleo/smtpdfix/issues/526)

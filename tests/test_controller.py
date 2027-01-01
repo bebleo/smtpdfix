@@ -1,32 +1,28 @@
 import asyncio
-import logging
 import ssl
 from email.message import EmailMessage
 from smtplib import SMTP, SMTP_SSL, SMTPSenderRefused, SMTPServerDisconnected
 from socket import socket
 from typing import Any
 
-import pytest
-from pytest import FixtureRequest, TempPathFactory
+from pytest import FixtureRequest, MonkeyPatch, TempPathFactory, mark, raises
 
 from smtpdfix.certs import _generate_certs
 from smtpdfix.configuration import Config
 from smtpdfix.controller import AuthController
 from smtpdfix.fixture import _Authenticator
 
-log = logging.getLogger(__name__)
 
-
-@pytest.mark.parametrize("error", [OSError("bind failed"),
-                                   TimeoutError("bind timed out")])
-def test_bind_error(monkeypatch: pytest.MonkeyPatch, error: OSError) -> None:
+@mark.parametrize("error", [OSError("bind failed"),
+                            TimeoutError("bind timed out")])
+def test_bind_error(monkeypatch: MonkeyPatch, error: OSError) -> None:
     controller = AuthController(hostname="127.0.0.1", ready_timeout=0.2)
 
     async def fail(*args: Any, **kwargs: Any) -> None:
         raise error
 
     monkeypatch.setattr(controller.loop, "create_server", fail)
-    with pytest.raises(type(error)) as exc:
+    with raises(type(error)) as exc:
         controller.start()
     assert exc.value is error
     assert controller.loop.is_closed()
@@ -34,14 +30,14 @@ def test_bind_error(monkeypatch: pytest.MonkeyPatch, error: OSError) -> None:
 
 
 def test_double_start_keeps_server_running(smtpd: AuthController) -> None:
-    with pytest.raises(AssertionError, match="already running"):
+    with raises(AssertionError, match="already running"):
         smtpd.start()
     with SMTP(smtpd.hostname, smtpd.port) as client:
         assert client.noop()[0] == 250
 
 
-@pytest.mark.parametrize("phase", ["binding", "serving", "responding"])
-def test_ready_timeout_releases_port(monkeypatch: pytest.MonkeyPatch,
+@mark.parametrize("phase", ["binding", "serving", "responding"])
+def test_ready_timeout_releases_port(monkeypatch: MonkeyPatch,
                                      phase: str) -> None:
     controller = AuthController(hostname="127.0.0.1", ready_timeout=0.2)
 
@@ -57,7 +53,7 @@ def test_ready_timeout_releases_port(monkeypatch: pytest.MonkeyPatch,
         monkeypatch.setattr(controller, "_trigger_server", lambda: None)
 
     message = "not responding" if phase == "responding" else "failed to start"
-    with pytest.raises(TimeoutError, match=message):
+    with raises(TimeoutError, match=message):
         controller.start()
 
     with socket() as probe:
@@ -79,7 +75,7 @@ def test_use_starttls(smtpd: AuthController,
                       msg: EmailMessage) -> None:
     smtpd.config.use_starttls = True
     with SMTP(smtpd.hostname, smtpd.port) as client:
-        with pytest.raises(SMTPSenderRefused) as error:
+        with raises(SMTPSenderRefused) as error:
             code, resp = client.send_message(msg)
 
     assert error.type == SMTPSenderRefused
@@ -119,7 +115,7 @@ def test_missing_certs(request: FixtureRequest, msg: EmailMessage) -> None:
                             config=_config,
                             authenticator=_authenticator)
     request.addfinalizer(server.stop)
-    with pytest.raises(FileNotFoundError):
+    with raises(FileNotFoundError):
         server.start()
 
 
@@ -145,7 +141,7 @@ def test_custom_cert_and_key(request: FixtureRequest,
 
 def test_trigger_server_closes_ssl_socket(
         smtpd: AuthController,
-        monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch: MonkeyPatch) -> None:
     wrapped: list[ssl.SSLSocket] = []
     wrap_socket = ssl.SSLContext.wrap_socket
 
@@ -181,7 +177,7 @@ def test_TLS_not_supported(request: FixtureRequest,
     request.addfinalizer(server.stop)
     server.start()
 
-    with pytest.raises(SMTPServerDisconnected):
+    with raises(SMTPServerDisconnected):
         with SMTP(server.hostname, server.port) as client:
             # this should return a 523 Encryption required error
             # but instead returns an SMTPServerDisconnected Error
@@ -197,7 +193,7 @@ def test_exception_handler(request: FixtureRequest, msg: EmailMessage) -> None:
     request.addfinalizer(server.stop)
     server.start()
 
-    with pytest.raises(Exception):
+    with raises(Exception):
         with SMTP(server.hostname, server.port) as client:
             client.ehlo()
             server.loop.call_soon_threadsafe(raise_error)
