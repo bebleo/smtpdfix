@@ -32,12 +32,12 @@ The repository root is the top-level directory containing this file, `./AGENTS.m
 
 ## Releases
 
-- While development is in progress, use a development version such as `0.5.4-dev`.
+- While development is in progress, use a development version such as `0.5.5-dev`.
 - Before a release, update `project.version` in `./pyproject.toml` to match the release type:
-  - alpha: `0.5.4a1`;
-  - release candidate: `0.5.4rc1`;
-  - final release: `0.5.4`.
-- Packaging normalizes `0.5.4-dev` to `0.5.4.dev0` in distribution metadata, so `smtpdfix.__version__` reports the normalized form.
+  - alpha: `0.5.5a1`;
+  - release candidate: `0.5.5rc1`;
+  - final release: `0.5.5`.
+- Packaging normalizes `0.5.5-dev` to `0.5.5.dev0` in distribution metadata, so `smtpdfix.__version__` reports the normalized form.
 - For the first alpha, modify the most recent changelog section to use the alpha version and set its real release date. Each subsequent alpha gets a new changelog section.
 - When releasing a release candidate, merge the entries from all alpha sections into the release-candidate section. When releasing the final version, merge the entries from all release-candidate sections into the final release section.
 - Set the changelog release date to the actual release date for each released alpha, release candidate, or final release.

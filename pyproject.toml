@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "smtpdfix"
-version = "0.5.4-dev"
+version = "0.5.4"
 description = "A SMTP server for use as a pytest fixture that implements encryption and authentication for testing."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -87,11 +87,11 @@ Tracked text files use LF line endings, enforced by `.gitattributes`. Before com
 
 ## Releases
 
-While development is in progress, the package version should use the development suffix, for example `0.5.4-dev`. Before publishing a release, update `project.version` in `pyproject.toml` to the appropriate release version:
+While development is in progress, the package version should use the development suffix, for example `0.5.5-dev`. Before publishing a release, update `project.version` in `pyproject.toml` to the appropriate release version:
 
-- Alpha: `0.5.4a1`
-- Release candidate: `0.5.4rc1`
-- Final release: `0.5.4`
+- Alpha: `0.5.5a1`
+- Release candidate: `0.5.5rc1`
+- Final release: `0.5.5`
 
 For the first alpha, update the most recent changelog section to the alpha version and set the release date. Create a new changelog section for each subsequent alpha. When a release candidate is published, merge the entries from the alpha sections into the release-candidate section. When the final release is published, merge the entries from the release-candidate sections into the final release section. Set the changelog release date to the actual date for every released alpha, release candidate, or final release.
 
