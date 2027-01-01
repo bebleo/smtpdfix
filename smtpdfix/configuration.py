@@ -1,5 +1,5 @@
-import logging
 import os
+from logging import getLogger
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -7,7 +7,7 @@ import portpicker
 
 from .event_handler import EventHandler
 
-log = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 if TYPE_CHECKING:  # pragma: no cover
     PathType = str | os.PathLike[Any]
