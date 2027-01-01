@@ -97,4 +97,4 @@ def _generate_certs(path: Path | str,
         f.write(cert.public_bytes(serialization.Encoding.PEM))
     log.debug("Certificate generated")
 
-    return Cert(cert_path, [key_path if separate_key else None])
+    return Cert(cert_path, key_path if separate_key else None)

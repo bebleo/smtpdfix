@@ -12,6 +12,7 @@ Release Date: Unreleased
 
 **Fixes & Maintenance**
 
+- Corrects configuration tests to use `login_username` and `use_ssl`, and fixes certificate generation to return the key path or `None` instead of a list. [Issue #525](https://github.com/bebleo/smtpdfix/issues/525)
 - Updates minimum pytest, pytest-asyncio, and pytest-timeout versions for Python 3.12 through 3.14 and expands the minimum-dependency CI matrix. [Issue #524](https://github.com/bebleo/smtpdfix/issues/524)
 - Declares minimum runtime and testing dependency versions in `pyproject.toml` and removes the separate minimum and latest requirements files.
 - Tests minimum dependencies with uv in Ubuntu CI on all supported CPython and PyPy versions, stopping at the first failure and uploading a log.
